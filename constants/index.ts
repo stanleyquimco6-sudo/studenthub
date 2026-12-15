@@ -1,7 +1,7 @@
-// Central export for all constants
-// Import from here instead of individual files
+/**
+ * Design System Constants Export
+ * Centralized access to all design tokens
+ */
 
-export * from "./colors";
-export * from "./spacing";
-export * from "./typography";
-export * from "./mockData";
+export { Colors, Palette } from './colors';
+export { Spacing, BorderRadius, FontSize, FontWeight, Shadows } from './spacing';

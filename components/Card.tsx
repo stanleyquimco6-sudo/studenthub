@@ -17,14 +17,14 @@ export const Card: React.FC<CardProps> = ({
   children,
   style,
   borderLeftColor,
-  padding = Spacing.card,
+  padding = Spacing.cardPadding,
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
 
   const styles = StyleSheet.create({
     card: {
-      backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
+      backgroundColor: isDark ? Colors.dark.surface : Colors.surface,
       borderRadius: BorderRadius.lg,
       padding,
       marginBottom: Spacing.md,

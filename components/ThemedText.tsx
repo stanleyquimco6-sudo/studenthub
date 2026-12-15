@@ -1,11 +1,11 @@
 import React from "react";
 import { Text, StyleSheet, TextStyle, useColorScheme } from "react-native";
-import { Colors, Typography } from "../constants";
+import { Colors, FontSize, FontWeight } from "../constants";
 
 interface ThemedTextProps {
   children: React.ReactNode;
   variant?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "body" | "caption";
-  weight?: keyof typeof Typography.weights;
+  weight?: keyof typeof FontWeight;
   color?: "primary" | "secondary" | "text" | "textSecondary";
   style?: TextStyle;
 }
@@ -31,34 +31,34 @@ export const ThemedText: React.FC<ThemedTextProps> = ({
       case "secondary":
         return Colors.secondary;
       case "text":
-        return isDark ? Colors.dark.text : Colors.light.text;
+        return isDark ? Colors.dark.text : Colors.text;
       case "textSecondary":
-        return isDark ? Colors.dark.textSecondary : Colors.light.textSecondary;
+        return isDark ? Colors.dark.textSecondary : Colors.textSecondary;
       default:
-        return isDark ? Colors.dark.text : Colors.light.text;
+        return isDark ? Colors.dark.text : Colors.text;
     }
   };
 
   const getSize = () => {
     switch (variant) {
       case "h1":
-        return Typography.sizes.h1;
+        return FontSize['4xl'];
       case "h2":
-        return Typography.sizes.h2;
+        return FontSize['3xl'];
       case "h3":
-        return Typography.sizes.h3;
+        return FontSize['2xl'];
       case "h4":
-        return Typography.sizes.h4;
+        return FontSize.xl;
       case "h5":
-        return Typography.sizes.h5;
+        return FontSize.lg;
       case "h6":
-        return Typography.sizes.h6;
+        return FontSize.md;
       case "body":
-        return Typography.sizes.body;
+        return FontSize.base;
       case "caption":
-        return Typography.sizes.caption;
+        return FontSize.sm;
       default:
-        return Typography.sizes.body;
+        return FontSize.base;
     }
   };
 

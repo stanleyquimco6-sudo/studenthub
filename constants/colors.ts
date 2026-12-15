@@ -1,47 +1,69 @@
-// Shared color palette for StudentHub
-// Used by all screens and components
-// Update with Member 5 coordination
+/**
+ * Design System - Colors
+ * Centralized color palette for StudentHub application
+ * Blue and white professional theme
+ */
 
 export const Colors = {
-  // Primary colors
-  primary: "#007AFF",
-  secondary: "#5AC8FA",
-  accent: "#4ECDC4",
+  // Primary brand colors
+  primary: '#2563EB',           // Main blue
+  primaryDark: '#1E40AF',       // Darker blue for interactions
+  primaryLight: '#EFF6FF',      // Very light blue background
 
-  // Status colors
-  success: "#4ECDC4",
-  warning: "#FFE66D",
-  error: "#FF6B6B",
-  info: "#95E1D3",
+  // Secondary colors
+  secondary: '#64748B',         // Secondary text
+  success: '#16A34A',           // Green for success
+  warning: '#F59E0B',           // Amber for warnings
+  danger: '#DC2626',            // Red for errors/delete
 
-  // Grade colors
-  gradeA: "#4ECDC4",
-  gradeB: "#95E1D3",
-  gradeC: "#FFE66D",
-  gradeF: "#FF6B6B",
+  // Neutral colors
+  white: '#FFFFFF',
+  background: '#F8FAFC',        // Light background
+  surface: '#FFFFFF',           // Surface/card background
+  text: '#1E293B',              // Main text color
+  textSecondary: '#64748B',     // Secondary text
+  border: '#E2E8F0',            // Border color
+  divider: '#E2E8F0',           // Divider/separator color
 
-  // Light mode
-  light: {
-    background: "#f9f9f9",
-    card: "#ffffff",
-    text: "#000000",
-    textSecondary: "#666666",
-    border: "#dddddd",
-    overlay: "#888888",
-  },
+  // Grayscale
+  gray50: '#F9FAFB',
+  gray100: '#F3F4F6',
+  gray200: '#E5E7EB',
+  gray300: '#D1D5DB',
+  gray400: '#9CA3AF',
+  gray500: '#6B7280',
+  gray600: '#4B5563',
+  gray700: '#374151',
+  gray800: '#1F2937',
+  gray900: '#111827',
 
-  // Dark mode
+  // Dark mode variants
   dark: {
-    background: "#1a1a1a",
-    card: "#2a2a2a",
-    text: "#ffffff",
-    textSecondary: "#aaaaaa",
-    border: "#444444",
-    overlay: "#666666",
+    background: '#1a1a1a',
+    surface: '#2a2a2a',
+    text: '#ffffff',
+    textSecondary: '#aaa',
+    border: '#444',
+    divider: '#444',
   },
 
-  // Transparent
-  transparent: "transparent",
+  // Semantic colors for specific use cases
+  info: '#3B82F6',              // Information
+  pending: '#F59E0B',           // Pending state
+  completed: '#16A34A',         // Completed state
+  inProgress: '#3B82F6',        // In progress state
+
+  // Dashboard card colors
+  taskCard: '#FF6B6B',          // Task card accent
+  gradeCard: '#4ECDC4',         // Grade card accent
+  noteCard: '#FFE66D',          // Note card accent
+  studyCard: '#95E1D3',         // Study plan card accent
 };
 
-export type ColorScheme = "light" | "dark";
+// Shortcuts for common usage
+export const Palette = {
+  primary: Colors.primary,
+  error: Colors.danger,
+  success: Colors.success,
+  warning: Colors.warning,
+};

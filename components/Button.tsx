@@ -7,7 +7,7 @@ import {
     useColorScheme,
     ViewStyle,
 } from "react-native";
-import { BorderRadius, Colors } from "../constants";
+import { BorderRadius, Colors, FontSize } from "../constants";
 
 interface ButtonProps {
   onPress: () => void;
@@ -41,10 +41,10 @@ export const Button: React.FC<ButtonProps> = ({
         return { backgroundColor: Colors.primary };
       case "secondary":
         return {
-          backgroundColor: isDark ? Colors.dark.border : Colors.light.border,
+          backgroundColor: isDark ? Colors.dark.border : Colors.border,
         };
       case "danger":
-        return { backgroundColor: Colors.error };
+        return { backgroundColor: Colors.danger };
       case "success":
         return { backgroundColor: Colors.success };
       default:
@@ -81,13 +81,13 @@ export const Button: React.FC<ButtonProps> = ({
   const getTextSize = () => {
     switch (size) {
       case "small":
-        return 12;
+        return FontSize.sm;
       case "medium":
-        return 14;
+        return FontSize.base;
       case "large":
-        return 16;
+        return FontSize.md;
       default:
-        return 14;
+        return FontSize.base;
     }
   };
 

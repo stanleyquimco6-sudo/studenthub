@@ -2,34 +2,58 @@
 // Used by all members - coordinate changes with Member 5
 
 /**
- * Task model for task management
+ * Task model for task management (API format)
  */
 export interface Task {
-  id: string;
+  id: number;
+  user_id: number;
   title: string;
-  completed: boolean;
-  createdAt?: string;
+  description: string | null;
+  due_date: string | null;
+  priority: 'low' | 'medium' | 'high';
+  status: 'pending' | 'in_progress' | 'completed';
+  created_at: string;
+  updated_at: string;
 }
 
 /**
- * Grade model for grade tracking
+ * Grade model for grade tracking (API format)
  */
 export interface Grade {
-  id: string;
-  course: string;
-  score: number;
-  createdAt?: string;
+  id: number;
+  user_id: number;
+  subject: string;
+  grade: string;
+  remarks: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 /**
- * Note model for note-taking
+ * Note model for note-taking (API format)
  */
 export interface Note {
-  id: string;
-  subject: string;
+  id: number;
+  user_id: number;
   title: string;
   content: string;
-  createdAt?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * Study Plan model
+ */
+export interface StudyPlan {
+  id: number;
+  user_id: number;
+  subject: string;
+  description: string | null;
+  study_date: string; // YYYY-MM-DD
+  start_time: string; // HH:mm
+  end_time: string;   // HH:mm
+  created_at: string;
+  updated_at: string;
 }
 
 /**
@@ -45,18 +69,29 @@ export interface GroupMember {
  * User profile model
  */
 export interface UserProfile {
+  id: number;
   name: string;
-  role: string;
+  email: string;
+  created_at: string;
+  updated_at: string;
 }
 
 /**
- * Dashboard statistics
+ * Dashboard statistics (API format)
  */
 export interface DashboardStats {
-  pendingTasksCount: number;
-  completedTasksCount: number;
-  totalTasksCount: number;
-  averageGrade: number;
-  gradesCount: number;
-  totalNotesCount: number;
+  total_tasks: number;
+  completed_tasks: number;
+  pending_tasks: number;
+  in_progress_tasks: number;
+  total_notes: number;
+  total_study_plans: number;
+  total_grades: number;
+  upcoming_studies?: Array<{
+    id: number;
+    subject: string;
+    study_date: string;
+    start_time: string;
+    end_time: string;
+  }>;
 }

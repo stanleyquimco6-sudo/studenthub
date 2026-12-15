@@ -24,13 +24,13 @@ export const InputField: React.FC<InputFieldProps> = ({
 
   const styles = StyleSheet.create({
     input: {
-      backgroundColor: isDark ? Colors.dark.background : Colors.light.background,
+      backgroundColor: isDark ? Colors.dark.background : Colors.background,
       borderRadius: BorderRadius.md,
       paddingHorizontal: Spacing.md,
       paddingVertical: Spacing.sm,
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       borderWidth: 1,
-      borderColor: isDark ? Colors.dark.border : Colors.light.border,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
       marginBottom: Spacing.md,
       fontSize: 16,
     },
@@ -40,7 +40,7 @@ export const InputField: React.FC<InputFieldProps> = ({
     <TextInput
       {...props}
       style={[styles.input, props.style]}
-      placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.light.textSecondary}
+      placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
     />
   );
 };
