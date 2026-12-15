@@ -1,15 +1,36 @@
-// Shared spacing constants for consistent layouts
-// Use these instead of hardcoding pixel values
+/**
+ * Design System - Spacing
+ * Consistent spacing scale for padding, margins, and gaps
+ */
 
 export const Spacing = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 20,
-  xxl: 24,
-  xxxl: 32,
-  card: 16, // Card padding
+  // Base unit: 4px
+  xs: 4,       // Extra small
+  sm: 8,       // Small
+  md: 12,      // Medium
+  lg: 16,      // Large
+  xl: 20,      // Extra large
+  xxl: 24,     // 2X Large
+  xxxl: 32,    // 3X Large
+  
+  // Common combinations
+  screenPadding: 16,
+  screenPaddingHorizontal: 16,
+  screenPaddingVertical: 20,
+  
+  // Card spacing
+  cardPadding: 16,
+  cardBorderRadius: 12,
+  
+  // Component spacing
+  inputHeight: 48,
+  buttonHeight: 48,
+  touchableMinHeight: 44,
+  
+  // Gap between items
+  itemGap: 8,
+  sectionGap: 16,
+  screenGap: 24,
 };
 
 export const BorderRadius = {
@@ -18,19 +39,61 @@ export const BorderRadius = {
   md: 8,
   lg: 12,
   xl: 16,
-  round: 999,
+  full: 999,
 };
 
-export const Padding = {
-  screen: 16, // Standard screen padding
-  card: 16, // Card interior padding
-  input: 12, // Input field padding
-  button: 12, // Button padding
+export const FontSize = {
+  xs: 10,
+  sm: 12,
+  base: 14,
+  md: 16,
+  lg: 18,
+  xl: 20,
+  '2xl': 24,
+  '3xl': 28,
+  '4xl': 32,
 };
 
-export const Gap = {
-  xs: 4,
-  sm: 8,
-  md: 12,
-  lg: 16,
+export const FontWeight = {
+  thin: '100',
+  extralight: '200',
+  light: '300',
+  normal: '400',
+  medium: '500',
+  semibold: '600',
+  bold: '700',
+  extrabold: '800',
+  black: '900',
+} as const;
+
+// Shadow definitions for elevation
+export const Shadows = {
+  sm: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.1,
+    shadowRadius: 2,
+    elevation: 2,
+  },
+  md: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 4,
+  },
+  lg: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.12,
+    shadowRadius: 8,
+    elevation: 8,
+  },
+  xl: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 12,
+  },
 };
