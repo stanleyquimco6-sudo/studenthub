@@ -6,6 +6,7 @@ import {
   useColorScheme,
 } from "react-native";
 import { MaterialIcons } from "@expo/vector-icons";
+import { Colors, FontSize, Spacing } from "../constants";
 
 export default function AboutScreen() {
   const colorScheme = useColorScheme();
@@ -150,17 +151,6 @@ export default function AboutScreen() {
     { id: 5, name: "Mark Anthony Salvador", role: "Testing & QA" },
   ];
 
-  const lessons = [
-    "React Native Components",
-    "useState Hook",
-    "useEffect Hook",
-    "Expo Router Navigation",
-    "Dark/Light Mode",
-    "Local State Management",
-    "Form Handling",
-    "List Rendering",
-  ];
-
   const features = [
     {
       icon: "dashboard",
@@ -300,3 +290,4 @@ export default function AboutScreen() {
     </ScrollView>
   );
 }
+

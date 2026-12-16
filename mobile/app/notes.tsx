@@ -14,9 +14,8 @@ import {
 import {
   BorderRadius,
   Colors,
-  Padding,
+  FontSize,
   Spacing,
-  Typography,
 } from "../constants";
 
 interface Note {
@@ -70,7 +69,7 @@ export default function NotesScreen() {
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: isDark ? Colors.dark.background : Colors.light.background,
+      backgroundColor: isDark ? Colors.dark.background : Colors.background,
     },
     safeArea: {
       flex: 1,
@@ -97,14 +96,14 @@ export default function NotesScreen() {
       marginBottom: Spacing.lg,
     },
     headerTitle: {
-      fontSize: Typography.sizes.h3,
+      fontSize: FontSize.h3,
       fontWeight: "700",
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       marginBottom: Spacing.sm,
     },
     headerSubtitle: {
-      fontSize: Typography.sizes.body,
-      color: isDark ? Colors.dark.textSecondary : Colors.light.textSecondary,
+      fontSize: FontSize.body,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
     },
     addButton: {
       backgroundColor: Colors.primary,
@@ -118,21 +117,21 @@ export default function NotesScreen() {
     },
     addButtonText: {
       color: "#fff",
-      fontSize: Typography.sizes.body,
+      fontSize: FontSize.body,
       fontWeight: "600",
     },
     notesListContainer: {
       flex: 1,
     },
     noteCard: {
-      backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
+      backgroundColor: isDark ? Colors.dark.card : Colors.card,
       borderRadius: BorderRadius.lg,
       padding: Spacing.md,
       marginBottom: Spacing.md,
       borderLeftWidth: 4,
       borderLeftColor: Colors.primary,
       borderWidth: 1,
-      borderColor: isDark ? Colors.dark.border : Colors.light.border,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
     },
     noteCardHeader: {
       flexDirection: "row",
@@ -141,9 +140,9 @@ export default function NotesScreen() {
       marginBottom: Spacing.sm,
     },
     noteTitle: {
-      fontSize: Typography.sizes.h5,
+      fontSize: FontSize.h5,
       fontWeight: "600",
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       flex: 1,
       marginRight: Spacing.md,
     },
@@ -167,14 +166,14 @@ export default function NotesScreen() {
         : "rgba(255, 107, 107, 0.1)",
     },
     noteContent: {
-      fontSize: Typography.sizes.body,
-      color: isDark ? Colors.dark.textSecondary : Colors.light.textSecondary,
+      fontSize: FontSize.body,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
       lineHeight: 20,
       marginBottom: Spacing.sm,
     },
     noteDate: {
-      fontSize: Typography.sizes.caption,
-      color: isDark ? Colors.dark.textSecondary : Colors.light.textSecondary,
+      fontSize: FontSize.caption,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
       fontWeight: "500",
     },
     emptyContainer: {
@@ -187,15 +186,15 @@ export default function NotesScreen() {
       marginBottom: Spacing.lg,
     },
     emptyTitle: {
-      fontSize: Typography.sizes.h4,
+      fontSize: FontSize.h4,
       fontWeight: "600",
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       marginBottom: Spacing.md,
       textAlign: "center",
     },
     emptyText: {
-      fontSize: Typography.sizes.body,
-      color: isDark ? Colors.dark.textSecondary : Colors.light.textSecondary,
+      fontSize: FontSize.body,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
       textAlign: "center",
     },
     modalOverlay: {
@@ -206,45 +205,45 @@ export default function NotesScreen() {
       paddingHorizontal: Spacing.lg,
     },
     modalContent: {
-      backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
+      backgroundColor: isDark ? Colors.dark.card : Colors.card,
       borderRadius: BorderRadius.xl,
       padding: Spacing.lg,
       width: "100%",
       maxWidth: 400,
       borderWidth: 1,
-      borderColor: isDark ? Colors.dark.border : Colors.light.border,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
       maxHeight: "85%",
     },
     modalTitle: {
-      fontSize: Typography.sizes.h4,
+      fontSize: FontSize.h4,
       fontWeight: "700",
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       marginBottom: Spacing.lg,
     },
     modalInputLabel: {
-      fontSize: Typography.sizes.body,
+      fontSize: FontSize.body,
       fontWeight: "600",
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       marginBottom: Spacing.sm,
     },
     modalInput: {
-      backgroundColor: isDark ? Colors.dark.background : Colors.light.background,
+      backgroundColor: isDark ? Colors.dark.background : Colors.background,
       borderRadius: BorderRadius.md,
       borderWidth: 1,
-      borderColor: isDark ? Colors.dark.border : Colors.light.border,
-      paddingHorizontal: Padding.input,
-      paddingVertical: Padding.input,
-      color: isDark ? Colors.dark.text : Colors.light.text,
-      fontSize: Typography.sizes.body,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.md,
+      color: isDark ? Colors.dark.text : Colors.text,
+      fontSize: FontSize.body,
       marginBottom: Spacing.md,
     },
     modalContentInput: {
       height: 150,
       textAlignVertical: "top",
-      paddingTop: Padding.input,
+      paddingTop: Spacing.md,
     },
     errorText: {
-      fontSize: Typography.sizes.caption,
+      fontSize: FontSize.caption,
       color: Colors.error,
       marginBottom: Spacing.md,
     },
@@ -255,7 +254,7 @@ export default function NotesScreen() {
     },
     modalButton: {
       flex: 1,
-      paddingVertical: Padding.button,
+      paddingVertical: Spacing.button,
       borderRadius: BorderRadius.md,
       justifyContent: "center",
       alignItems: "center",
@@ -264,17 +263,17 @@ export default function NotesScreen() {
       backgroundColor: Colors.primary,
     },
     modalButtonSecondary: {
-      backgroundColor: isDark ? Colors.dark.border : Colors.light.border,
+      backgroundColor: isDark ? Colors.dark.border : Colors.border,
     },
     modalButtonText: {
       fontWeight: "600",
-      fontSize: Typography.sizes.body,
+      fontSize: FontSize.body,
     },
     modalButtonPrimaryText: {
       color: "#fff",
     },
     modalButtonSecondaryText: {
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
     },
     flatListContent: {
       paddingBottom: Spacing.lg,
@@ -394,7 +393,7 @@ export default function NotesScreen() {
                   color={
                     isDark
                       ? Colors.dark.textSecondary
-                      : Colors.light.textSecondary
+                      : Colors.textSecondary
                   }
                 />
               </View>
@@ -471,7 +470,7 @@ export default function NotesScreen() {
               placeholderTextColor={
                 isDark
                   ? Colors.dark.textSecondary
-                  : Colors.light.textSecondary
+                  : Colors.textSecondary
               }
               value={noteTitle}
               onChangeText={setNoteTitle}
@@ -484,7 +483,7 @@ export default function NotesScreen() {
               placeholderTextColor={
                 isDark
                   ? Colors.dark.textSecondary
-                  : Colors.light.textSecondary
+                  : Colors.textSecondary
               }
               value={noteContent}
               onChangeText={setNoteContent}
@@ -522,3 +521,4 @@ export default function NotesScreen() {
     </SafeAreaView>
   );
 }
+

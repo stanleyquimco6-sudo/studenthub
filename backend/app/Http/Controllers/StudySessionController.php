@@ -13,28 +13,32 @@ class StudySessionController extends Controller
      */
     public function index(Request $request)
     {
-        $user = $request->user();
-        $query = $user->studySessions()->recent();
+        try {
+            $user = $request->user();
+            $query = $user->studySessions()->recent();
 
-        // Filter by subject if provided
-        if ($request->has('subject')) {
-            $query->bySubject($request->query('subject'));
+            // Filter by subject if provided
+            if ($request->has('subject')) {
+                $query->bySubject($request->query('subject'));
+            }
+
+            // Apply pagination
+            $sessions = $query->paginate(50);
+
+            return response()->json([
+                'data' => $sessions->items(),
+                'pagination' => [
+                    'current_page' => $sessions->currentPage(),
+                    'per_page' => $sessions->perPage(),
+                    'total' => $sessions->total(),
+                    'last_page' => $sessions->lastPage(),
+                ],
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to retrieve study sessions: ' . $e->getMessage(),
+            ], 500);
         }
-
-        // Apply pagination
-        $sessions = $query->paginate(50);
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Study sessions retrieved successfully.',
-            'data' => $sessions->items(),
-            'pagination' => [
-                'current_page' => $sessions->currentPage(),
-                'per_page' => $sessions->perPage(),
-                'total' => $sessions->total(),
-                'last_page' => $sessions->lastPage(),
-            ],
-        ], 200);
     }
 
     /**
@@ -53,15 +57,11 @@ class StudySessionController extends Controller
             ]);
 
             return response()->json([
-                'success' => true,
-                'message' => 'Study session recorded successfully.',
                 'data' => $session,
             ], 201);
         } catch (\Exception $e) {
             return response()->json([
-                'success' => false,
-                'message' => 'Failed to create study session.',
-                'error' => $e->getMessage(),
+                'message' => 'Failed to create study session: ' . $e->getMessage(),
             ], 500);
         }
     }
@@ -77,7 +77,6 @@ class StudySessionController extends Controller
             // Check ownership
             if ($studySession->user_id !== $user->id) {
                 return response()->json([
-                    'success' => false,
                     'message' => 'Unauthorized.',
                 ], 403);
             }
@@ -85,14 +84,11 @@ class StudySessionController extends Controller
             $studySession->delete();
 
             return response()->json([
-                'success' => true,
                 'message' => 'Study session deleted successfully.',
             ], 200);
         } catch (\Exception $e) {
             return response()->json([
-                'success' => false,
-                'message' => 'Failed to delete study session.',
-                'error' => $e->getMessage(),
+                'message' => 'Failed to delete study session: ' . $e->getMessage(),
             ], 500);
         }
     }

@@ -25,6 +25,7 @@ export const Spacing = {
   // Component spacing
   inputHeight: 48,
   buttonHeight: 48,
+  button: 12,  // Button padding vertical
   touchableMinHeight: 44,
   
   // Gap between items
@@ -45,11 +46,18 @@ export const BorderRadius = {
 export const FontSize = {
   xs: 10,
   sm: 12,
+  caption: 12,  // Alias for caption text
   base: 14,
+  body: 14,     // Alias for body text
   md: 16,
   lg: 18,
   xl: 20,
   '2xl': 24,
+  h5: 16,       // Heading 5
+  h4: 20,       // Heading 4
+  h3: 24,       // Heading 3
+  h2: 32,       // Heading 2
+  h1: 40,       // Heading 1
   '3xl': 28,
   '4xl': 32,
 };

@@ -7,6 +7,7 @@ import {
     useColorScheme,
     View,
 } from "react-native";
+import { Colors, BorderRadius, Spacing, FontSize, Shadows } from "../constants";
 
 interface DashboardCardProps {
   title: string;
@@ -21,7 +22,7 @@ interface DashboardCardProps {
 /**
  * Reusable dashboard card component
  * Displays a feature card with icon, title, and navigation
- * Used in the dashboard to show quick access to all features
+ * Uses design system colors and typography
  */
 export const DashboardCard: React.FC<DashboardCardProps> = ({
   title,
@@ -29,8 +30,8 @@ export const DashboardCard: React.FC<DashboardCardProps> = ({
   value,
   description,
   onPress,
-  backgroundColor = "#007AFF",
-  iconColor = "#fff",
+  backgroundColor = Colors.primary,
+  iconColor = Colors.white,
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -38,45 +39,48 @@ export const DashboardCard: React.FC<DashboardCardProps> = ({
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: isDark ? "#2a2a2a" : "#fff",
-      borderRadius: 12,
-      padding: 16,
-      marginHorizontal: 6,
-      marginVertical: 8,
+      backgroundColor: isDark ? Colors.dark.surface : Colors.surface,
+      borderRadius: BorderRadius.lg,
+      padding: Spacing.lg,
+      marginHorizontal: Spacing.sm,
+      marginVertical: Spacing.md,
       alignItems: "center",
       justifyContent: "center",
       borderWidth: 1,
-      borderColor: isDark ? "#444" : "#ddd",
+      borderColor: isDark ? Colors.dark.border : Colors.border,
+      ...Shadows.md,
     },
     pressedContainer: {
       opacity: 0.7,
+      transform: [{ scale: 0.98 }],
     },
     iconContainer: {
-      width: 50,
-      height: 50,
-      borderRadius: 25,
+      width: 56,
+      height: 56,
+      borderRadius: BorderRadius.full,
       backgroundColor: backgroundColor,
       justifyContent: "center",
       alignItems: "center",
-      marginBottom: 12,
+      marginBottom: Spacing.md,
+      ...Shadows.lg,
     },
     title: {
-      fontSize: 14,
+      fontSize: FontSize.base,
       fontWeight: "600",
-      color: isDark ? "#fff" : "#000",
+      color: isDark ? Colors.dark.text : Colors.text,
       textAlign: "center",
-      marginBottom: 4,
+      marginBottom: Spacing.xs,
     },
     value: {
-      fontSize: 18,
+      fontSize: FontSize.lg,
       fontWeight: "bold",
       color: backgroundColor,
       textAlign: "center",
-      marginBottom: 4,
+      marginBottom: Spacing.xs,
     },
     description: {
-      fontSize: 12,
-      color: isDark ? "#aaa" : "#666",
+      fontSize: FontSize.sm,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
       textAlign: "center",
     },
   });

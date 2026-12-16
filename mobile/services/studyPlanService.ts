@@ -4,19 +4,8 @@
  */
 
 import { getApiClient } from '../utils/api';
+import { StudyPlan } from '../types';
 import { AxiosError } from 'axios';
-
-export interface StudyPlan {
-  id: number;
-  user_id: number;
-  subject: string;
-  description: string | null;
-  study_date: string; // YYYY-MM-DD
-  start_time: string; // HH:mm
-  end_time: string;   // HH:mm
-  created_at: string;
-  updated_at: string;
-}
 
 export interface CreateStudyPlanRequest {
   subject: string;
@@ -44,14 +33,36 @@ export interface StudyPlanResponse {
 
 class StudyPlanService {
   /**
-   * Get all study plans
+   * Get all study plans with optional filtering
    */
-  async getStudyPlans(): Promise<StudyPlan[]> {
+  async getStudyPlans(filters?: {
+    subject?: string;
+    date?: string;
+  }): Promise<StudyPlan[]> {
     try {
+      console.log('📅 Fetching study plans');
       const client = await getApiClient();
-      const response = await client.get<StudyPlansResponse>('/study-plans');
+      
+      let url = '/study-plans';
+      const params = new URLSearchParams();
+      
+      if (filters?.subject) {
+        params.append('subject', filters.subject);
+      }
+      if (filters?.date) {
+        params.append('date', filters.date);
+      }
+      
+      if (params.toString()) {
+        url += `?${params.toString()}`;
+      }
+      
+      const response = await client.get<StudyPlansResponse>(url);
+      
+      console.log(`✅ Fetched ${response.data.data.length} study plans`);
       return response.data.data;
     } catch (error) {
+      console.error('❌ Failed to fetch study plans:', error);
       throw this.handleError(error);
     }
   }
@@ -61,10 +72,14 @@ class StudyPlanService {
    */
   async getStudyPlan(id: number): Promise<StudyPlan> {
     try {
+      console.log(`📅 Fetching study plan ${id}`);
       const client = await getApiClient();
       const response = await client.get<StudyPlanResponse>(`/study-plans/${id}`);
+      
+      console.log(`✅ Study plan ${id} fetched successfully`);
       return response.data.data;
     } catch (error) {
+      console.error(`❌ Failed to fetch study plan ${id}:`, error);
       throw this.handleError(error);
     }
   }
@@ -74,10 +89,14 @@ class StudyPlanService {
    */
   async createStudyPlan(data: CreateStudyPlanRequest): Promise<StudyPlan> {
     try {
+      console.log('✍️ Creating new study plan:', data.subject);
       const client = await getApiClient();
       const response = await client.post<StudyPlanResponse>('/study-plans', data);
+      
+      console.log('✅ Study plan created successfully');
       return response.data.data;
     } catch (error) {
+      console.error('❌ Failed to create study plan:', error);
       throw this.handleError(error);
     }
   }
@@ -87,10 +106,14 @@ class StudyPlanService {
    */
   async updateStudyPlan(id: number, data: UpdateStudyPlanRequest): Promise<StudyPlan> {
     try {
+      console.log(`📅 Updating study plan ${id}`);
       const client = await getApiClient();
       const response = await client.put<StudyPlanResponse>(`/study-plans/${id}`, data);
+      
+      console.log(`✅ Study plan ${id} updated successfully`);
       return response.data.data;
     } catch (error) {
+      console.error(`❌ Failed to update study plan ${id}:`, error);
       throw this.handleError(error);
     }
   }
@@ -100,27 +123,13 @@ class StudyPlanService {
    */
   async deleteStudyPlan(id: number): Promise<void> {
     try {
+      console.log(`🗑️ Deleting study plan ${id}`);
       const client = await getApiClient();
       await client.delete(`/study-plans/${id}`);
-    } catch (error) {
-      throw this.handleError(error);
-    }
-  }
-
-  /**
-   * Get upcoming study plans (next 7 days)
-   */
-  async getUpcomingStudyPlans(): Promise<StudyPlan[]> {
-    try {
-      const plans = await this.getStudyPlans();
-      const today = new Date();
-      const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
       
-      return plans.filter(plan => {
-        const planDate = new Date(plan.study_date);
-        return planDate >= today && planDate <= nextWeek;
-      }).sort((a, b) => new Date(a.study_date).getTime() - new Date(b.study_date).getTime());
+      console.log(`✅ Study plan ${id} deleted successfully`);
     } catch (error) {
+      console.error(`❌ Failed to delete study plan ${id}:`, error);
       throw this.handleError(error);
     }
   }
@@ -138,6 +147,10 @@ class StudyPlanService {
       if (status === 422 && data.errors) {
         const errorMessages = Object.values(data.errors).flat().join(', ');
         return new Error(errorMessages);
+      }
+      
+      if (status === 401) {
+        return new Error('Unauthorized. Please log in again.');
       }
       
       if (status === 403) {

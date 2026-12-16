@@ -13,14 +13,18 @@ class NoteController extends Controller
      */
     public function index(Request $request)
     {
-        $user = $request->user();
-        $notes = $user->notes()->orderByDesc('created_at')->get();
+        try {
+            $user = $request->user();
+            $notes = $user->notes()->orderByDesc('created_at')->get();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Notes retrieved successfully.',
-            'data' => $notes,
-        ], 200);
+            return response()->json([
+                'data' => $notes,
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to retrieve notes: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
@@ -37,16 +41,17 @@ class NoteController extends Controller
             $note = $request->user()->notes()->create($validated);
 
             return response()->json([
-                'success' => true,
-                'message' => 'Note created successfully.',
                 'data' => $note,
             ], 201);
         } catch (ValidationException $e) {
             return response()->json([
-                'success' => false,
                 'message' => 'Validation failed.',
                 'errors' => $e->errors(),
             ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to create note: ' . $e->getMessage(),
+            ], 500);
         }
     }
 
@@ -55,18 +60,21 @@ class NoteController extends Controller
      */
     public function show(Request $request, Note $note)
     {
-        if ($note->user_id !== $request->user()->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized.',
-            ], 403);
-        }
+        try {
+            if ($note->user_id !== $request->user()->id) {
+                return response()->json([
+                    'message' => 'Unauthorized.',
+                ], 403);
+            }
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Note retrieved successfully.',
-            'data' => $note,
-        ], 200);
+            return response()->json([
+                'data' => $note,
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to retrieve note: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
@@ -74,14 +82,13 @@ class NoteController extends Controller
      */
     public function update(Request $request, Note $note)
     {
-        if ($note->user_id !== $request->user()->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized.',
-            ], 403);
-        }
-
         try {
+            if ($note->user_id !== $request->user()->id) {
+                return response()->json([
+                    'message' => 'Unauthorized.',
+                ], 403);
+            }
+
             $validated = $request->validate([
                 'title' => 'sometimes|string|max:255',
                 'content' => 'sometimes|string',
@@ -90,16 +97,17 @@ class NoteController extends Controller
             $note->update($validated);
 
             return response()->json([
-                'success' => true,
-                'message' => 'Note updated successfully.',
                 'data' => $note,
             ], 200);
         } catch (ValidationException $e) {
             return response()->json([
-                'success' => false,
                 'message' => 'Validation failed.',
                 'errors' => $e->errors(),
             ], 422);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to update note: ' . $e->getMessage(),
+            ], 500);
         }
     }
 
@@ -108,18 +116,22 @@ class NoteController extends Controller
      */
     public function destroy(Request $request, Note $note)
     {
-        if ($note->user_id !== $request->user()->id) {
+        try {
+            if ($note->user_id !== $request->user()->id) {
+                return response()->json([
+                    'message' => 'Unauthorized.',
+                ], 403);
+            }
+
+            $note->delete();
+
             return response()->json([
-                'success' => false,
-                'message' => 'Unauthorized.',
-            ], 403);
+                'message' => 'Note deleted successfully.',
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to delete note: ' . $e->getMessage(),
+            ], 500);
         }
-
-        $note->delete();
-
-        return response()->json([
-            'success' => true,
-            'message' => 'Note deleted successfully.',
-        ], 200);
     }
 }

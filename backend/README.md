@@ -1,215 +1,257 @@
-# StudentHub Laravel REST API Backend
+# StudentHub Backend - API Server
 
-A complete Laravel REST API backend for the StudentHub React Native (Expo) mobile application. This backend provides comprehensive functionality for managing tasks, notes, study plans, grades, and study sessions with detailed analytics and tracking using token-based authentication via Laravel Sanctum.
+Laravel 13 REST API backend for StudentHub academic management platform. Provides comprehensive endpoints for user authentication, task management, grade tracking, study planning, and analytics.
 
-## 📊 Features
+## 📋 Table of Contents
 
-- ✅ **Task Management** - Create, read, update, delete tasks with priority and status tracking
-- ✅ **Notes** - Organize and manage study notes by subject
-- ✅ **Study Plans** - Plan study sessions with time and subject organization
-- ✅ **Grades** - Track academic grades and performance
-- ✅ **Study Sessions** - Log study sessions with duration tracking
-- ✅ **Study Analytics** - Get statistics on study hours, streaks, top subjects, and more
-- ✅ **Dashboard** - Overview of all data at a glance
-- ✅ **Token Authentication** - Secure API access with Laravel Sanctum
-- ✅ **Data Privacy** - Users can only access their own data
+- [Prerequisites](#prerequisites)
+- [Installation](#installation)
+- [Configuration](#configuration)
+- [Database](#database)
+- [Running the Server](#running-the-server)
+- [API Endpoints](#api-endpoints)
+- [Authentication](#authentication)
+- [Architecture](#architecture)
+- [Environment Variables](#environment-variables)
+- [Troubleshooting](#troubleshooting)
 
-## 🚀 Technologies Used
+## 🔧 Prerequisites
 
-- **Laravel 13** - Latest stable version
-- **PHP 8.3+** - Server-side language
-- **MySQL 8.0+** - Relational database
-- **Laravel Sanctum** - Token-based authentication
-- **Eloquent ORM** - Database abstraction layer
-- **RESTful API** - Standardized API design
-- **JSON Responses** - API data format
+- **PHP 8.3 or higher**
+- **Composer** (dependency manager for PHP)
+- **MySQL 8.0 or higher**
+- **Git**
+- **Node.js 18+** (optional, for frontend tasks)
 
-## 📋 Prerequisites
+### Install PHP & Composer
 
-Before starting, ensure you have the following installed:
+**Windows (using Chocolatey):**
+```bash
+choco install php composer mysql
+```
 
-- PHP 8.3 or higher
-- Composer 2.0 or higher
-- MySQL 8.0 or higher
-- XAMPP (recommended for Windows users)
+**macOS (using Homebrew):**
+```bash
+brew install php composer mysql
+```
+
+**Linux (Ubuntu/Debian):**
+```bash
+sudo apt-get install php php-mysql php-xml php-curl php-json composer mysql-server
+```
 
 Verify installation:
-
 ```bash
-php -v
-composer -V
+php --version
+composer --version
 mysql --version
 ```
 
-## 🔧 Installation & Setup
+## 📥 Installation
 
-### 1. XAMPP Configuration (Windows)
-
-1. Open **XAMPP Control Panel**
-2. Start **Apache** (optional, only needed if serving on Apache)
-3. Start **MySQL** - wait for it to show "Running on port 3306"
-4. The database will be created automatically on first migration
-
-### 2. Create Database
-
-Open **phpMyAdmin** at `http://localhost/phpmyadmin` and create a new database named `studenthub_db`, or use MySQL command line:
-
-```sql
-CREATE DATABASE studenthub_db;
-```
-
-### 3. Environment Configuration
-
-The `.env` file is pre-configured for MySQL. Verify the database credentials:
-
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=studenthub_db
-DB_USERNAME=root
-DB_PASSWORD=
-```
-
-Adjust `DB_PASSWORD` if your MySQL root has a password.
-
-### 4. Install Dependencies
-
-Navigate to the project directory and install PHP dependencies:
-
+### 1. Clone Repository
 ```bash
-cd C:\Users\Gaming\Desktop\studenthub\studenthub\api
+git clone https://github.com/yourusername/StudentHUBV1.git
+cd StudentHUBV1/backend
+```
+
+### 2. Install PHP Dependencies
+```bash
 composer install
 ```
 
-### 5. Generate Application Key
+### 3. Create Environment File
+```bash
+cp .env.example .env
+```
 
+### 4. Generate Application Key
 ```bash
 php artisan key:generate
 ```
 
+### 5. Configure Database
+
+**Step 1: Create MySQL Database**
+```bash
+mysql -u root -p
+CREATE DATABASE studenthub;
+EXIT;
+```
+
+**Step 2: Update .env file**
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=studenthub
+DB_USERNAME=root
+DB_PASSWORD=your_password
+```
+
 ### 6. Run Migrations
-
-Create all database tables:
-
 ```bash
 php artisan migrate
 ```
 
-You should see output confirming the creation of these tables:
-- users
-- cache
-- jobs
-- personal_access_tokens
-- tasks
-- study_plans
-- notes
-- grades
+If you have seeders:
+```bash
+php artisan migrate:seed
+```
 
-### 7. Start Laravel Development Server
+## ⚙️ Configuration
+
+### Key Configuration Files
+
+**config/app.php**
+- Application name and timezone
+- Service providers
+- Aliases
+
+**config/database.php**
+- Database connections
+- Migration repository
+
+**config/cors.php**
+- CORS configuration for mobile clients
+
+**config/sanctum.php**
+- API token authentication settings
+- Token expiration (default: 1 year)
+
+## 🗄️ Database
+
+### Schema Overview
+
+**users table**
+```sql
+- id (Primary Key)
+- name (string)
+- email (unique, string)
+- password (hashed)
+- student_id (string, nullable)
+- course (string, nullable)
+- year_section (string, nullable)
+- remember_token
+- timestamps
+```
+
+**tasks table**
+```sql
+- id (Primary Key)
+- user_id (Foreign Key → users)
+- title (string)
+- description (text, nullable)
+- status (enum: pending, completed)
+- due_date (timestamp, nullable)
+- priority (integer, default: 0)
+- timestamps
+```
+
+**grades table**
+```sql
+- id (Primary Key)
+- user_id (Foreign Key → users)
+- course (string)
+- grade (decimal: 1.0-5.0)
+- date (timestamp)
+- notes (text, nullable)
+- timestamps
+```
+
+**notes table**
+```sql
+- id (Primary Key)
+- user_id (Foreign Key → users)
+- title (string)
+- content (text)
+- subject (string, nullable)
+- timestamps
+```
+
+**study_plans table**
+```sql
+- id (Primary Key)
+- user_id (Foreign Key → users)
+- title (string)
+- description (text, nullable)
+- target_grade (decimal, nullable)
+- start_date (timestamp)
+- end_date (timestamp)
+- timestamps
+```
+
+**study_sessions table**
+```sql
+- id (Primary Key)
+- user_id (Foreign Key → users)
+- study_plan_id (Foreign Key → study_plans)
+- subject (string)
+- topic (string)
+- duration (integer: minutes)
+- status (enum: planned, active, completed)
+- start_time (timestamp, nullable)
+- end_time (timestamp, nullable)
+- notes (text, nullable)
+- timestamps
+```
+
+**personal_access_tokens table**
+- Sanctum API token storage
+
+### Database Migrations
+
+Located in `database/migrations/`
+
+Run all migrations:
+```bash
+php artisan migrate
+```
+
+Rollback last migration:
+```bash
+php artisan migrate:rollback
+```
+
+Refresh all migrations:
+```bash
+php artisan migrate:refresh
+```
+
+## 🚀 Running the Server
+
+### Local Development Server
 
 ```bash
 php artisan serve
 ```
 
-The API will be available at `http://localhost:8000`
+Default: `http://localhost:8000`
 
-By default, it runs on port 8000. To use a different port:
+### For Remote/Emulator Access
 
+**Allow all interfaces (required for Android Emulator):**
 ```bash
-php artisan serve --port=8001
+php artisan serve --host=0.0.0.0 --port=8000
 ```
 
-## 📚 Database Structure
+This makes the API accessible at:
+- `http://localhost:8000` (local)
+- `http://192.168.x.x:8000` (network)
+- `http://10.0.2.2:8000` (Android Emulator)
 
-### Users Table
-- `id` - Primary key
-- `name` - User's full name
-- `email` - User's email (unique)
-- `password` - Hashed password
-- `created_at` / `updated_at` - Timestamps
-
-### Tasks Table
-- `id` - Primary key
-- `user_id` - Foreign key (belongs to User)
-- `title` - Task title (required)
-- `description` - Task description (optional)
-- `due_date` - Task due date (optional)
-- `priority` - Task priority: `low`, `medium`, `high`
-- `status` - Task status: `pending`, `in_progress`, `completed`
-- `created_at` / `updated_at` - Timestamps
-
-### Notes Table
-- `id` - Primary key
-- `user_id` - Foreign key (belongs to User)
-- `title` - Note title (required)
-- `content` - Note content (required)
-- `created_at` / `updated_at` - Timestamps
-
-### Study Plans Table
-- `id` - Primary key
-- `user_id` - Foreign key (belongs to User)
-- `subject` - Study subject (required)
-- `description` - Study plan description (optional)
-- `study_date` - Date of the study session (required)
-- `start_time` - Study session start time (optional, format: HH:MM)
-- `end_time` - Study session end time (optional, format: HH:MM)
-- `created_at` / `updated_at` - Timestamps
-
-### Grades Table
-- `id` - Primary key
-- `user_id` - Foreign key (belongs to User)
-- `subject` - Subject name (required)
-- `grade` - Grade value (required)
-- `remarks` - Additional remarks (optional)
-- `created_at` / `updated_at` - Timestamps
-
-### Study Sessions Table
-- `id` - Primary key
-- `user_id` - Foreign key (belongs to User)
-- `study_plan_id` - Foreign key (belongs to Study Plan, nullable)
-- `subject` - Subject studied (required, max 255 characters)
-- `duration_minutes` - Duration in minutes (required, 1-480 minutes)
-- `notes` - Session notes (optional, max 1000 characters)
-- `created_at` / `updated_at` - Timestamps
-
-## 🔐 Authentication – Laravel Sanctum
-
-The API uses **token-based authentication** via Laravel Sanctum. All protected endpoints require an Authorization header with a bearer token.
-
-### Authentication Flow
-
-1. **Register** - Create a new user account
-2. **Login** - Receive an authentication token
-3. **Use Token** - Include token in API requests
-4. **Logout** - Revoke the current token
-
-### Mobile Client Setup
-
-Include the token in every request:
-
-```
-Authorization: Bearer YOUR_TOKEN_HERE
-```
-
-Example with Axios (React Native):
-
-```javascript
-const token = await AsyncStorage.getItem('authToken');
-const response = await axios.get('http://localhost:8000/api/tasks', {
-  headers: {
-    'Authorization': `Bearer ${token}`
-  }
-});
+### Stop the Server
+```bash
+Ctrl + C
 ```
 
 ## 📡 API Endpoints
 
-### Authentication Endpoints
+### Authentication
 
 #### Register User
 ```
-POST /api/register
+POST /api/auth/register
 Content-Type: application/json
 
 {
@@ -218,822 +260,669 @@ Content-Type: application/json
   "password": "password123",
   "password_confirmation": "password123"
 }
-```
 
-**Response (201 Created):**
-```json
+Response (201):
 {
-  "success": true,
-  "message": "User registered successfully.",
-  "data": {
-    "user": {
-      "id": 1,
-      "name": "John Doe",
-      "email": "john@example.com",
-      "created_at": "2026-12-13T10:00:00.000000Z",
-      "updated_at": "2026-12-13T10:00:00.000000Z"
-    },
-    "token": "1|abcdefghijklmnop..."
-  }
+  "user": {
+    "id": 1,
+    "name": "John Doe",
+    "email": "john@example.com"
+  },
+  "token": "1|your_api_token_here"
 }
 ```
 
 #### Login User
 ```
-POST /api/login
+POST /api/auth/login
 Content-Type: application/json
 
 {
   "email": "john@example.com",
   "password": "password123"
 }
-```
 
-**Response (200 OK):**
-```json
+Response (200):
 {
-  "success": true,
-  "message": "Login successful.",
-  "data": {
-    "user": {
-      "id": 1,
-      "name": "John Doe",
-      "email": "john@example.com",
-      "created_at": "2026-12-13T10:00:00.000000Z",
-      "updated_at": "2026-12-13T10:00:00.000000Z"
-    },
-    "token": "2|abcdefghijklmnop..."
-  }
+  "user": {
+    "id": 1,
+    "name": "John Doe",
+    "email": "john@example.com"
+  },
+  "token": "1|your_api_token_here"
 }
 ```
 
-#### Get Authenticated User
+#### Get Current User
 ```
-GET /api/user
-Authorization: Bearer YOUR_TOKEN
+GET /api/auth/me
+Authorization: Bearer {token}
+
+Response (200):
+{
+  "id": 1,
+  "name": "John Doe",
+  "email": "john@example.com",
+  "student_id": "STU001",
+  "course": "Computer Science",
+  "year_section": "3rd Year - A"
+}
 ```
 
-**Response (200 OK):**
-```json
+#### Update Profile
+```
+POST /api/auth/update
+Authorization: Bearer {token}
+Content-Type: application/json
+
 {
-  "success": true,
-  "message": "User retrieved successfully.",
-  "data": {
-    "id": 1,
-    "name": "John Doe",
-    "email": "john@example.com",
-    "created_at": "2026-12-13T10:00:00.000000Z",
-    "updated_at": "2026-12-13T10:00:00.000000Z"
-  }
+  "name": "John Doe",
+  "email": "john@example.com",
+  "student_id": "STU001",
+  "course": "Computer Science",
+  "year_section": "3rd Year - A"
+}
+
+Response (200):
+{
+  "message": "Profile updated successfully",
+  "user": { ... }
 }
 ```
 
 #### Logout User
 ```
-POST /api/logout
-Authorization: Bearer YOUR_TOKEN
-```
+POST /api/auth/logout
+Authorization: Bearer {token}
 
-**Response (200 OK):**
-```json
+Response (200):
 {
-  "success": true,
-  "message": "Logout successful."
+  "message": "Logged out successfully"
 }
 ```
 
----
+### Tasks
 
-### Task Management Endpoints
-
-#### Get All Tasks
+#### List All Tasks
 ```
 GET /api/tasks
-Authorization: Bearer YOUR_TOKEN
-```
+Authorization: Bearer {token}
 
-**Optional Query Parameters:**
-- `status=pending` - Filter by status
-- `priority=high` - Filter by priority
-
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "Tasks retrieved successfully.",
-  "data": [
-    {
-      "id": 1,
-      "user_id": 1,
-      "title": "Complete Assignment",
-      "description": "Finish math assignment",
-      "due_date": "2026-12-20",
-      "priority": "high",
-      "status": "in_progress",
-      "created_at": "2026-12-13T10:00:00.000000Z",
-      "updated_at": "2026-12-13T10:00:00.000000Z"
-    }
-  ]
-}
+Response (200):
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "title": "Complete Project",
+    "description": "Finish the project by Friday",
+    "status": "pending",
+    "due_date": "2026-12-24",
+    "priority": 1,
+    "created_at": "2026-12-16T10:00:00Z"
+  }
+]
 ```
 
 #### Create Task
 ```
 POST /api/tasks
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
 Content-Type: application/json
 
 {
-  "title": "Complete Assignment",
-  "description": "Finish math assignment",
-  "due_date": "2026-12-20",
-  "priority": "high",
-  "status": "pending"
+  "title": "Complete Project",
+  "description": "Finish the project by Friday",
+  "due_date": "2026-12-24",
+  "priority": 1
 }
+
+Response (201):
+{ ... task object ... }
 ```
 
-**Response (201 Created):**
-```json
-{
-  "success": true,
-  "message": "Task created successfully.",
-  "data": {
-    "id": 1,
-    "user_id": 1,
-    "title": "Complete Assignment",
-    "description": "Finish math assignment",
-    "due_date": "2026-12-20",
-    "priority": "high",
-    "status": "pending",
-    "created_at": "2026-12-13T10:00:00.000000Z",
-    "updated_at": "2026-12-13T10:00:00.000000Z"
-  }
-}
-```
-
-#### Get Specific Task
+#### Get Single Task
 ```
 GET /api/tasks/{id}
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
+
+Response (200):
+{ ... task object ... }
 ```
 
 #### Update Task
 ```
 PUT /api/tasks/{id}
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
 Content-Type: application/json
 
 {
-  "title": "Complete Assignment",
+  "title": "Updated Title",
   "status": "completed"
 }
-```
 
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "Task updated successfully.",
-  "data": { ... }
-}
+Response (200):
+{ ... updated task object ... }
 ```
 
 #### Delete Task
 ```
 DELETE /api/tasks/{id}
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
+
+Response (204): No content
 ```
 
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "Task deleted successfully."
-}
-```
+### Grades
 
----
-
-### Notes Endpoints
-
-#### Get All Notes
-```
-GET /api/notes
-Authorization: Bearer YOUR_TOKEN
-```
-
-#### Create Note
-```
-POST /api/notes
-Authorization: Bearer YOUR_TOKEN
-Content-Type: application/json
-
-{
-  "title": "Biology Notes",
-  "content": "Chapter 5: Cell Structure and Function..."
-}
-```
-
-#### Get Specific Note
-```
-GET /api/notes/{id}
-Authorization: Bearer YOUR_TOKEN
-```
-
-#### Update Note
-```
-PUT /api/notes/{id}
-Authorization: Bearer YOUR_TOKEN
-Content-Type: application/json
-
-{
-  "title": "Biology Notes - Updated",
-  "content": "Updated content..."
-}
-```
-
-#### Delete Note
-```
-DELETE /api/notes/{id}
-Authorization: Bearer YOUR_TOKEN
-```
-
----
-
-### Study Plans Endpoints
-
-#### Get All Study Plans
-```
-GET /api/study-plans
-Authorization: Bearer YOUR_TOKEN
-```
-
-#### Create Study Plan
-```
-POST /api/study-plans
-Authorization: Bearer YOUR_TOKEN
-Content-Type: application/json
-
-{
-  "subject": "Mathematics",
-  "description": "Studying calculus",
-  "study_date": "2026-12-15",
-  "start_time": "14:00",
-  "end_time": "16:00"
-}
-```
-
-#### Get Specific Study Plan
-```
-GET /api/study-plans/{id}
-Authorization: Bearer YOUR_TOKEN
-```
-
-#### Update Study Plan
-```
-PUT /api/study-plans/{id}
-Authorization: Bearer YOUR_TOKEN
-Content-Type: application/json
-
-{
-  "subject": "Mathematics",
-  "study_date": "2026-12-16"
-}
-```
-
-#### Delete Study Plan
-```
-DELETE /api/study-plans/{id}
-Authorization: Bearer YOUR_TOKEN
-```
-
----
-
-### Grades Endpoints
-
-#### Get All Grades
+#### List All Grades
 ```
 GET /api/grades
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
+
+Response (200):
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "course": "Database Management",
+    "grade": 4.5,
+    "date": "2026-12-16",
+    "notes": "Excellent performance",
+    "created_at": "2026-12-16T10:00:00Z"
+  }
+]
 ```
 
 #### Create Grade
 ```
 POST /api/grades
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
 Content-Type: application/json
 
 {
-  "subject": "Physics",
-  "grade": "A",
-  "remarks": "Excellent performance"
+  "course": "Database Management",
+  "grade": 4.5,
+  "date": "2026-12-16",
+  "notes": "Excellent performance"
 }
-```
 
-#### Get Specific Grade
-```
-GET /api/grades/{id}
-Authorization: Bearer YOUR_TOKEN
+Response (201):
+{ ... grade object ... }
 ```
 
 #### Update Grade
 ```
 PUT /api/grades/{id}
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
 Content-Type: application/json
 
 {
-  "grade": "A+",
-  "remarks": "Outstanding"
+  "grade": 4.7,
+  "notes": "Updated notes"
 }
+
+Response (200):
+{ ... updated grade object ... }
 ```
 
 #### Delete Grade
 ```
 DELETE /api/grades/{id}
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
+
+Response (204): No content
 ```
 
----
+### Notes
 
-### Study Sessions Endpoints
+#### List All Notes
+```
+GET /api/notes
+Authorization: Bearer {token}
 
-#### Get All Study Sessions
+Response (200):
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "title": "Chapter 5 Summary",
+    "content": "Key points about chapter 5...",
+    "subject": "Biology",
+    "created_at": "2026-12-16T10:00:00Z"
+  }
+]
+```
+
+#### Create Note
+```
+POST /api/notes
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "title": "Chapter 5 Summary",
+  "content": "Key points about chapter 5...",
+  "subject": "Biology"
+}
+
+Response (201):
+{ ... note object ... }
+```
+
+#### Update Note
+```
+PUT /api/notes/{id}
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "title": "Updated Title",
+  "content": "Updated content..."
+}
+
+Response (200):
+{ ... updated note object ... }
+```
+
+#### Delete Note
+```
+DELETE /api/notes/{id}
+Authorization: Bearer {token}
+
+Response (204): No content
+```
+
+### Study Plans
+
+#### List All Study Plans
+```
+GET /api/study-plans
+Authorization: Bearer {token}
+
+Response (200):
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "title": "Final Exam Prep",
+    "description": "Prepare for final exams",
+    "target_grade": 4.0,
+    "start_date": "2026-12-16",
+    "end_date": "2027-01-15",
+    "created_at": "2026-12-16T10:00:00Z"
+  }
+]
+```
+
+#### Create Study Plan
+```
+POST /api/study-plans
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "title": "Final Exam Prep",
+  "description": "Prepare for final exams",
+  "target_grade": 4.0,
+  "start_date": "2026-12-16",
+  "end_date": "2027-01-15"
+}
+
+Response (201):
+{ ... study plan object ... }
+```
+
+#### Update Study Plan
+```
+PUT /api/study-plans/{id}
+Authorization: Bearer {token}
+Content-Type: application/json
+
+{
+  "title": "Updated Title",
+  "target_grade": 4.5
+}
+
+Response (200):
+{ ... updated study plan object ... }
+```
+
+#### Delete Study Plan
+```
+DELETE /api/study-plans/{id}
+Authorization: Bearer {token}
+
+Response (204): No content
+```
+
+### Study Sessions
+
+#### List All Study Sessions
 ```
 GET /api/study-sessions
-Authorization: Bearer YOUR_TOKEN
-```
+Authorization: Bearer {token}
 
-**Optional Query Parameters:**
-- `subject=Mathematics` - Filter by subject
-- `page=1` - Pagination (50 items per page)
-
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "Study sessions retrieved successfully.",
-  "data": [
-    {
-      "id": 1,
-      "user_id": 1,
-      "study_plan_id": null,
-      "subject": "Mathematics",
-      "duration_minutes": 120,
-      "notes": "Covered calculus and integration",
-      "created_at": "2026-12-13T10:00:00.000000Z",
-      "updated_at": "2026-12-13T10:00:00.000000Z"
-    }
-  ],
-  "pagination": {
-    "current_page": 1,
-    "per_page": 50,
-    "total": 5,
-    "last_page": 1
+Response (200):
+[
+  {
+    "id": 1,
+    "user_id": 1,
+    "study_plan_id": 1,
+    "subject": "Mathematics",
+    "topic": "Calculus Chapter 3",
+    "duration": 60,
+    "status": "completed",
+    "start_time": "2026-12-16T14:00:00Z",
+    "end_time": "2026-12-16T15:00:00Z",
+    "notes": "Completed all exercises",
+    "created_at": "2026-12-16T10:00:00Z"
   }
-}
+]
 ```
 
 #### Create Study Session
 ```
 POST /api/study-sessions
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
 Content-Type: application/json
 
 {
+  "study_plan_id": 1,
   "subject": "Mathematics",
-  "duration_minutes": 120,
-  "study_plan_id": null,
-  "notes": "Covered calculus and integration"
+  "topic": "Calculus Chapter 3",
+  "duration": 60,
+  "status": "planned"
 }
+
+Response (201):
+{ ... study session object ... }
 ```
 
-**Response (201 Created):**
-```json
+#### Update Study Session
+```
+PUT /api/study-sessions/{id}
+Authorization: Bearer {token}
+Content-Type: application/json
+
 {
-  "success": true,
-  "message": "Study session recorded successfully.",
-  "data": {
-    "id": 1,
-    "user_id": 1,
-    "study_plan_id": null,
-    "subject": "Mathematics",
-    "duration_minutes": 120,
-    "notes": "Covered calculus and integration",
-    "created_at": "2026-12-13T10:00:00.000000Z",
-    "updated_at": "2026-12-13T10:00:00.000000Z"
-  }
+  "status": "completed",
+  "end_time": "2026-12-16T15:00:00Z",
+  "notes": "Completed all exercises"
 }
+
+Response (200):
+{ ... updated study session object ... }
 ```
 
 #### Delete Study Session
 ```
 DELETE /api/study-sessions/{id}
-Authorization: Bearer YOUR_TOKEN
+Authorization: Bearer {token}
+
+Response (204): No content
 ```
 
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "Study session deleted successfully."
-}
-```
-
----
-
-### Study Statistics Endpoint
-
-#### Get Study Statistics
-```
-GET /api/study-stats
-Authorization: Bearer YOUR_TOKEN
-```
-
-**Response (200 OK):**
-```json
-{
-  "success": true,
-  "message": "Study statistics retrieved successfully.",
-  "data": {
-    "total_hours": 25.5,
-    "total_sessions": 12,
-    "average_session_minutes": 127,
-    "weekly_hours": 8.75,
-    "monthly_hours": 25.5,
-    "current_streak_days": 5,
-    "top_subjects": [
-      {
-        "subject": "Mathematics",
-        "hours": 10.5,
-        "session_count": 5
-      },
-      {
-        "subject": "Physics",
-        "hours": 8.25,
-        "session_count": 4
-      },
-      {
-        "subject": "Chemistry",
-        "hours": 6.75,
-        "session_count": 3
-      }
-    ]
-  }
-}
-```
-
----
-
-### Dashboard Endpoint
+### Dashboard & Statistics
 
 #### Get Dashboard Data
 ```
 GET /api/dashboard
-Authorization: Bearer YOUR_TOKEN
-```
+Authorization: Bearer {token}
 
-**Response (200 OK):**
-```json
+Response (200):
 {
-  "success": true,
-  "message": "Dashboard data retrieved successfully.",
-  "data": {
-    "tasks": {
-      "total": 5,
-      "completed": 2,
-      "pending": 2,
-      "in_progress": 1
-    },
-    "notes": {
-      "total": 8
-    },
-    "study_plans": {
-      "total": 3,
-      "upcoming": [...]
-    },
-    "grades": {
-      "total": 12
-    }
-  }
+  "total_tasks": 15,
+  "completed_tasks": 10,
+  "pending_tasks": 5,
+  "total_notes": 8,
+  "total_grades": 12,
+  "average_grade": 4.2
 }
 ```
 
-## 📧 API Response Format
+#### Get Study Statistics
+```
+GET /api/study-stats
+Authorization: Bearer {token}
 
-All responses follow a consistent JSON structure:
-
-**Success Response:**
-```json
+Response (200):
 {
-  "success": true,
-  "message": "Operation description",
-  "data": {}
+  "total_study_hours": 48,
+  "study_sessions_completed": 32,
+  "total_subjects": 5,
+  "average_session_duration": 90,
+  "study_streak": 7
 }
 ```
 
-**Validation Error Response:**
-```json
-{
-  "success": false,
-  "message": "Validation failed.",
-  "errors": {
-    "email": ["The email has already been taken."],
-    "password": ["The password must be at least 8 characters."]
-  }
-}
+## 🔐 Authentication
+
+### Authentication Method: Laravel Sanctum
+
+StudentHub uses **Sanctum** for API token-based authentication. No session cookies are used.
+
+### How Authentication Works
+
+1. **User registers or logs in** → receives an API token
+2. **Token is stored** on client side (mobile: SecureStore)
+3. **Every API request** includes token in `Authorization: Bearer {token}` header
+4. **Server validates token** and processes request if valid
+5. **If token expires**, user must login again to get new token
+
+### Token Expiration
+
+Default: **1 year** (configured in `config/sanctum.php`)
+
+### Headers Required
+
+All protected endpoints require:
 ```
-
-**Unauthorized Response:**
-```json
-{
-  "success": false,
-  "message": "Unauthenticated."
-}
-```
-
-**Not Found Response:**
-```json
-{
-  "success": false,
-  "message": "Not found."
-}
-```
-
-## 🧪 Testing with Postman
-
-### 1. Import Collection
-
-Create a new Postman collection with the following requests.
-
-### 2. Environment Variables
-
-Create a Postman environment variable:
-- `base_url` = `http://localhost:8000/api`
-- `token` = (will be populated after login)
-
-### Test Sequence
-
-#### 1. Register User
-
-```
-POST {{base_url}}/register
+Authorization: Bearer YOUR_API_TOKEN_HERE
 Content-Type: application/json
-
-{
-  "name": "Test User",
-  "email": "test@example.com",
-  "password": "password123",
-  "password_confirmation": "password123"
-}
 ```
 
-Copy the token from the response and set it in the environment variable.
+## 🏗️ Architecture
 
-#### 2. Login
-
-```
-POST {{base_url}}/login
-Content-Type: application/json
-
-{
-  "email": "test@example.com",
-  "password": "password123"
-}
-```
-
-#### 3. Get Authenticated User
+### Directory Structure
 
 ```
-GET {{base_url}}/user
-Authorization: Bearer {{token}}
+backend/
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AuthController.php        # Authentication logic
+│   │   │   ├── TaskController.php        # Task CRUD operations
+│   │   │   ├── GradeController.php       # Grade CRUD operations
+│   │   │   ├── NoteController.php        # Note CRUD operations
+│   │   │   ├── StudyPlanController.php   # Study plan CRUD operations
+│   │   │   ├── StudySessionController.php # Study session CRUD operations
+│   │   │   ├── StudyStatsController.php  # Statistics endpoint
+│   │   │   └── DashboardController.php   # Dashboard data endpoint
+│   │   ├── Middleware/
+│   │   │   └── ParseJsonRequest.php      # JSON parsing middleware
+│   │   └── Requests/
+│   │       └── StoreStudySessionRequest.php # Request validation
+│   ├── Models/
+│   │   ├── User.php              # User model with relationships
+│   │   ├── Task.php              # Task model
+│   │   ├── Grade.php             # Grade model
+│   │   ├── Note.php              # Note model
+│   │   ├── StudyPlan.php         # Study plan model
+│   │   └── StudySession.php      # Study session model
+│   ├── Services/
+│   │   └── StudyStatsService.php # Statistics business logic
+│   └── Providers/
+│       └── AppServiceProvider.php # Service provider
+├── database/
+│   ├── migrations/               # Database migrations
+│   ├── factories/                # Model factories for testing
+│   └── seeders/                  # Database seeders
+├── routes/
+│   └── api.php                   # API route definitions
+├── config/
+│   ├── app.php                   # Application config
+│   ├── database.php              # Database config
+│   ├── cors.php                  # CORS config
+│   ├── sanctum.php               # Authentication config
+│   └── ...                       # Other configs
+├── bootstrap/
+│   └── app.php                   # Application bootstrap
+├── .env.example                  # Environment template
+├── composer.json                 # PHP dependencies
+└── artisan                       # Command-line interface
 ```
 
-#### 4. Create Task
+### Key Controllers
 
-```
-POST {{base_url}}/tasks
-Authorization: Bearer {{token}}
-Content-Type: application/json
+**AuthController**
+- Register users
+- Login users
+- Get current user
+- Update profile
+- Logout
 
-{
-  "title": "Study for Exam",
-  "description": "Prepare for final exam",
-  "due_date": "2026-12-20",
-  "priority": "high",
-  "status": "pending"
-}
-```
+**TaskController**
+- List user's tasks
+- Create new task
+- Update task
+- Delete task
+- Mark task as completed
 
-#### 5. Get All Tasks
+**GradeController**
+- List user's grades
+- Create new grade
+- Update grade
+- Delete grade
+- Calculate average grade
 
-```
-GET {{base_url}}/tasks
-Authorization: Bearer {{token}}
-```
+**NoteController**
+- List user's notes
+- Create new note
+- Update note
+- Delete note
 
-#### 6. Update Task
+**StudyPlanController**
+- List user's study plans
+- Create study plan
+- Update study plan
+- Delete study plan
 
-```
-PUT {{base_url}}/tasks/1
-Authorization: Bearer {{token}}
-Content-Type: application/json
+**StudySessionController**
+- List study sessions
+- Create study session
+- Update study session
+- Delete study session
+- Track session duration
 
-{
-  "status": "in_progress"
-}
-```
+**DashboardController**
+- Aggregate statistics
+- Return dashboard summary
 
-#### 7. Create Note
+## 🌍 Environment Variables
 
-```
-POST {{base_url}}/notes
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "title": "Chemistry Notes",
-  "content": "Atomic structure and bonding..."
-}
-```
-
-#### 8. Get All Notes
-
-```
-GET {{base_url}}/notes
-Authorization: Bearer {{token}}
-```
-
-#### 9. Create Study Plan
-
-```
-POST {{base_url}}/study-plans
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "subject": "History",
-  "description": "Review World War II",
-  "study_date": "2026-12-15",
-  "start_time": "10:00",
-  "end_time": "12:00"
-}
+### Core Settings
+```env
+APP_NAME=StudentHub
+APP_ENV=local              # local, production
+APP_DEBUG=true             # false in production
+APP_URL=http://0.0.0.0:8000
+APP_KEY=base64:...        # Generated by php artisan key:generate
 ```
 
-#### 10. Get All Study Plans
-
-```
-GET {{base_url}}/study-plans
-Authorization: Bearer {{token}}
-```
-
-#### 11. Create Grade
-
-```
-POST {{base_url}}/grades
-Authorization: Bearer {{token}}
-Content-Type: application/json
-
-{
-  "subject": "English",
-  "grade": "A",
-  "remarks": "Great writing skills"
-}
+### Database
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=studenthub
+DB_USERNAME=root
+DB_PASSWORD=your_password
 ```
 
-#### 12. Get All Grades
-
-```
-GET {{base_url}}/grades
-Authorization: Bearer {{token}}
-```
-
-#### 13. Get Dashboard
-
-```
-GET {{base_url}}/dashboard
-Authorization: Bearer {{token}}
+### Session & Security
+```env
+SESSION_DRIVER=cookie
+SESSION_LIFETIME=120
+COOKIE_LIFETIME=1440
 ```
 
-#### 14. Test Unauthorized Access
-
-```
-GET {{base_url}}/tasks
-(Do NOT include Authorization header)
-```
-
-Expected response: 401 Unauthorized
-
-#### 15. Test Accessing Another User's Data
-
-After creating a second user account, try to access the first user's task with the second user's token. Should return 403 Forbidden.
-
-#### 16. Logout
-
-```
-POST {{base_url}}/logout
-Authorization: Bearer {{token}}
+### Authentication
+```env
+SANCTUM_STATEFUL_DOMAINS=localhost
+SANCTUM_TOKENS_EXPIRE_IN=525600  # Minutes (1 year)
 ```
 
-After logout, the token becomes invalid.
+### CORS
+```env
+CORS_ALLOWED_ORIGINS=*
+```
 
----
+## 🔧 Troubleshooting
 
-## 🔒 Security Features
+### Common Issues
 
-✅ **Token-Based Authentication** - Via Laravel Sanctum
-✅ **Password Hashing** - Using bcrypt
-✅ **SQL Injection Protection** - Via Eloquent ORM
-✅ **User Ownership Verification** - Users can only access their own data
-✅ **Input Validation** - All user inputs are validated
-✅ **CORS Configuration** - Allows requests from Expo client
-✅ **HTTP Status Codes** - Proper status codes for all responses
-
-## 🛠️ Artisan Commands
-
+**Issue: "No application encryption key has been specified"**
 ```bash
-# Start development server
-php artisan serve
-
-# Create new migration
-php artisan make:migration migration_name
-
-# Run migrations
-php artisan migrate
-
-# Rollback migrations
-php artisan migrate:rollback
-
-# Reset all migrations
-php artisan migrate:reset
-
-# View all routes
-php artisan route:list
-
-# Clear application cache
-php artisan cache:clear
-
-# Interactive shell
-php artisan tinker
+php artisan key:generate
 ```
 
-## 📱 Integration with Expo
+**Issue: "SQLSTATE[HY000]: General error"**
+- Check database connection in .env
+- Verify MySQL is running
+- Ensure database exists
 
-When connecting from your React Native Expo application:
+**Issue: "Class 'App\\Models\\...' not found"**
+- Run `composer dump-autoload`
+- Verify model files exist
 
-1. **API Base URL** - Set to `http://10.0.2.2:8000/api` (Android emulator) or `http://localhost:8000/api` (iOS simulator)
-2. **Token Storage** - Store token in AsyncStorage
-3. **Request Headers** - Always include `Authorization: Bearer {token}`
-4. **Handle Errors** - Check status codes and error messages
+**Issue: "Migrate command not found"**
+- Ensure you're in the backend directory
+- Verify Laravel is installed: `php artisan --version`
 
-Example Expo Integration:
+**Issue: Android Emulator can't connect to API**
+- Use `http://10.0.2.2:8000` in mobile app
+- Run backend with: `php artisan serve --host=0.0.0.0`
+- Verify backend is running on port 8000
+- Check firewall settings
 
-```javascript
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import axios from 'axios';
+**Issue: CORS errors**
+- Verify `config/cors.php` allows mobile origin
+- Check `APP_URL` in .env matches backend URL
+- Clear browser/app cache
 
-const API_BASE_URL = 'http://10.0.2.2:8000/api'; // Android
-// or 'http://localhost:8000/api' for iOS simulator
+**Issue: "TokenMismatchException" or Auth Errors**
+- Clear tokens: `php artisan tinker` → `token()->delete();`
+- Logout and login again on mobile app
+- Verify token is being sent in Authorization header
 
-const api = axios.create({
-  baseURL: API_BASE_URL,
-});
+### Debug Tips
 
-// Add token to requests
-api.interceptors.request.use(async (config) => {
-  const token = await AsyncStorage.getItem('authToken');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
-
-// Login
-const login = async (email, password) => {
-  const response = await api.post('/login', { email, password });
-  await AsyncStorage.setItem('authToken', response.data.data.token);
-  return response.data.data;
-};
-
-// Get tasks
-const getTasks = async () => {
-  const response = await api.get('/tasks');
-  return response.data.data;
-};
+**Enable Laravel logs:**
+```bash
+tail -f storage/logs/laravel.log
 ```
 
-## 📧 Support & Documentation
+**Test endpoint with Postman/Insomnia:**
+1. Set method (GET/POST/PUT/DELETE)
+2. Enter URL: `http://localhost:8000/api/tasks`
+3. Add header: `Authorization: Bearer YOUR_TOKEN`
+4. Set Content-Type: `application/json`
+5. Add body (for POST/PUT)
 
-For more information on Laravel, visit: https://laravel.com/docs
-For Sanctum authentication: https://laravel.com/docs/sanctum
-For Eloquent ORM: https://laravel.com/docs/eloquent
+**Check database directly:**
+```bash
+mysql -u root -p studenthub
+SELECT * FROM users;
+SELECT * FROM tasks;
+```
 
-## 📄 License
+## 📚 Additional Resources
 
-This project is open source and available under the MIT License.
+- [Laravel Documentation](https://laravel.com/docs)
+- [Laravel Sanctum](https://laravel.com/docs/sanctum)
+- [REST API Best Practices](https://restfulapi.net)
+- [MySQL Documentation](https://dev.mysql.com/doc)
 
 ---
 
-**Last Updated:** December 13, 2026
-**Version:** 1.0.0
-**Status:** ✅ Production Ready
+**Backend Documentation v1.0** - December 2026

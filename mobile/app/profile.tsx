@@ -8,8 +8,8 @@ import {
   TouchableOpacity,
   useColorScheme,
   View,
-  Image,
 } from "react-native";
+import { Colors, FontSize, Spacing } from "../constants";
 
 interface StudentProfile {
   fullName: string;
@@ -356,3 +356,4 @@ export default function ProfileScreen() {
     </ScrollView>
   );
 }
+

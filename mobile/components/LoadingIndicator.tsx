@@ -1,6 +1,6 @@
 /**
  * LoadingIndicator Component
- * Lightweight, reusable loading spinner
+ * Reusable loading spinner with optional label and overlay
  */
 
 import React from 'react';
@@ -12,7 +12,7 @@ import {
   useColorScheme,
   ViewStyle,
 } from 'react-native';
-import { Colors, Spacing } from '../constants';
+import { Colors, Spacing, FontSize, Shadows } from '../constants';
 
 interface LoadingIndicatorProps {
   /**
@@ -70,11 +70,16 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
     content: {
       alignItems: 'center',
       gap: Spacing.md,
+      padding: Spacing.lg,
+      backgroundColor: isDark ? Colors.dark.surface : Colors.surface,
+      borderRadius: 12,
+      ...Shadows.lg,
     },
     label: {
-      fontSize: 14,
+      fontSize: FontSize.base,
       color: isDark ? Colors.dark.text : Colors.text,
       marginTop: Spacing.md,
+      fontWeight: '500',
     },
   });
 
@@ -82,7 +87,7 @@ export const LoadingIndicator: React.FC<LoadingIndicatorProps> = ({
 
   return (
     <View style={[containerStyle, style]}>
-      <View style={styles.content}>
+      <View style={fullScreen ? styles.content : undefined}>
         <ActivityIndicator size={size} color={color} />
         {label && <Text style={styles.label}>{label}</Text>}
       </View>

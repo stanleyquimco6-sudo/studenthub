@@ -1,6 +1,6 @@
 /**
  * ConfirmationDialog Component
- * Reusable modal for confirmations (delete, logout, etc.)
+ * Reusable modal for confirmations with blue theme and shadows
  */
 
 import React from 'react';
@@ -14,7 +14,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { Colors, Spacing, FontSize } from '../constants';
+import { Colors, Spacing, FontSize, BorderRadius, Shadows } from '../constants';
 
 interface ConfirmationDialogProps {
   /**
@@ -103,19 +103,20 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
   const styles = StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      backgroundColor: 'rgba(0, 0, 0, 0.6)',
       justifyContent: 'center',
       alignItems: 'center',
     },
     container: {
       backgroundColor: isDark ? Colors.dark.surface : Colors.white,
-      borderRadius: 12,
+      borderRadius: BorderRadius.lg,
       paddingHorizontal: Spacing.lg,
       paddingVertical: Spacing.xl,
       marginHorizontal: Spacing.lg,
       alignItems: 'center',
       minWidth: '80%',
       maxWidth: '90%',
+      ...Shadows.xl,
     },
     icon: {
       marginBottom: Spacing.md,
@@ -142,10 +143,11 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
     button: {
       flex: 1,
       paddingVertical: Spacing.md,
-      borderRadius: 8,
+      borderRadius: BorderRadius.md,
       alignItems: 'center',
       justifyContent: 'center',
       minHeight: 44,
+      ...Shadows.md,
     },
     confirmButton: {
       backgroundColor: confirmColor,
@@ -195,6 +197,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
               style={[styles.button, styles.cancelButton]}
               onPress={onCancel}
               disabled={isLoading}
+              activeOpacity={0.8}
             >
               <Text style={[styles.buttonText, styles.cancelText]}>
                 {cancelLabel}
@@ -209,6 +212,7 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
               ]}
               onPress={onConfirm}
               disabled={isLoading}
+              activeOpacity={0.8}
             >
               {isLoading ? (
                 <MaterialIcons

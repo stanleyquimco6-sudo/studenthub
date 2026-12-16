@@ -1,218 +1,391 @@
-/**
- * Study Planner Screen
- * Displays study plans and grade records from API
- * Features native date/time pickers for study plan creation
- */
-
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
+  ScrollView,
   StyleSheet,
-  useColorScheme,
-  FlatList,
   TextInput,
   TouchableOpacity,
-  RefreshControl,
-  Alert,
+  FlatList,
+  useColorScheme,
   Modal,
-  ScrollView,
-} from "react-native";
-import { useState, useEffect, useCallback } from "react";
-import { useFocusEffect } from "expo-router";
-import { MaterialIcons } from "@expo/vector-icons";
-import { DateTimePicker } from "../../components/DateTimePicker";
-import { LoadingIndicator } from "../../components/LoadingIndicator";
-import { StudyTimer } from "../../components/StudyTimer";
-import { StudyStatsCard } from "../../components/StudyStatsCard";
-import { Colors, Spacing, FontSize, Shadows, BorderRadius } from "../../constants";
-import gradeService, { Grade } from "../../services/gradeService";
-import studyPlanService, { StudyPlan } from "../../services/studyPlanService";
+  SafeAreaView,
+  ActivityIndicator,
+  Alert,
+  RefreshControl,
+} from 'react-native';
+import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import { Colors, Spacing, BorderRadius, FontSize } from '../../constants';
+import { getToken, API_BASE_URL } from '../../utils/api';
 
-export default function GradesScreen() {
+interface StudySession {
+  id: number;
+  user_id: number;
+  subject: string;
+  description: string | null;
+  study_date: string;
+  start_time: string;
+  end_time: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export default function StudyPlannerScreen() {
   const colorScheme = useColorScheme();
-  const isDark = colorScheme === "dark";
+  const isDark = colorScheme === 'dark';
 
-  // State for study plans
-  const [studyPlans, setStudyPlans] = useState<StudyPlan[]>([]);
-  const [grades, setGrades] = useState<Grade[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [activeTab, setActiveTab] = useState<"study" | "grades">("study");
+  const [sessions, setSessions] = useState<StudySession[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [timerActive, setTimerActive] = useState<number | null>(null);
+  const [timerPaused, setTimerPaused] = useState(false);
+  const [timerSeconds, setTimerSeconds] = useState(0);
+  const [timerDuration, setTimerDuration] = useState(0);
 
-  // Modal state for new study plan
-  const [studyModalVisible, setStudyModalVisible] = useState(false);
-  const [subject, setSubject] = useState("");
-  const [description, setDescription] = useState("");
-  const [studyDate, setStudyDate] = useState<Date | null>(null);
-  const [startTime, setStartTime] = useState<Date | null>(null);
-  const [endTime, setEndTime] = useState<Date | null>(null);
+  const [formData, setFormData] = useState({
+    subject: '',
+    description: '',
+    study_date: new Date().toISOString().split('T')[0],
+    duration_minutes: '',
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  // Modal state for new grade
-  const [gradeModalVisible, setGradeModalVisible] = useState(false);
-  const [gradeSubject, setGradeSubject] = useState("");
-  const [gradeValue, setGradeValue] = useState("");
-  const [remarks, setRemarks] = useState("");
+  // Fetch study sessions from backend
+  const loadSessions = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      const token = await getToken();
+      console.log('🔑 Retrieved token for loadSessions:', token ? `${token.substring(0, 20)}...` : 'NULL');
 
-  // Timer state
-  const [timerVisible, setTimerVisible] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<StudyPlan | null>(null);
+      if (!token) {
+        throw new Error('No authentication token found');
+      }
 
-  useEffect(() => {
-    fetchData();
+      const response = await fetch(
+        `${API_BASE_URL}/study-plans`,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.text();
+        console.error('❌ Failed to fetch sessions. Status:', response.status, 'Error:', errorData);
+        throw new Error('Failed to fetch study sessions');
+      }
+
+      const data = await response.json();
+      setSessions(data.data || []);
+      console.log(`✅ Loaded ${data.data?.length || 0} study sessions`);
+    } catch (error) {
+      console.error('❌ Failed to load study sessions:', error);
+      Alert.alert('Error', 'Failed to load study sessions');
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  // Auto-refresh when screen comes into focus
+  // Reload sessions when screen is focused
   useFocusEffect(
     useCallback(() => {
-      fetchData();
-    }, [])
+      loadSessions();
+    }, [loadSessions])
   );
 
-  const fetchData = async () => {
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await loadSessions();
+    setIsRefreshing(false);
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.subject.trim()) {
+      newErrors.subject = 'Subject is required';
+    }
+    if (!formData.study_date.trim()) {
+      newErrors.study_date = 'Date is required';
+    }
+    if (!formData.duration_minutes.trim()) {
+      newErrors.duration_minutes = 'Duration is required';
+    } else if (isNaN(Number(formData.duration_minutes)) || Number(formData.duration_minutes) <= 0) {
+      newErrors.duration_minutes = 'Duration must be a positive number';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const saveSession = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
     try {
-      setLoading(true);
-      const [plansData, gradesData] = await Promise.all([
-        studyPlanService.getStudyPlans(),
-        gradeService.getGrades(),
-      ]);
-      
-      console.log("Study Plans loaded:", plansData.length);
-      console.log("Grades loaded:", gradesData.length);
-      
-      setStudyPlans(plansData);
-      setGrades(gradesData);
-    } catch (err: any) {
-      console.error("Error fetching data:", err);
-      Alert.alert("Error", err.message || "Failed to load data");
+      setIsSaving(true);
+      const token = await getToken();
+
+      if (!token) {
+        throw new Error('No authentication token found');
+      }
+
+      // Ensure times are properly formatted before sending
+      const dataToSend = {
+        subject: formData.subject,
+        description: formData.description,
+        study_date: formData.study_date,
+        duration_minutes: formData.duration_minutes,
+      };
+
+      if (editingId) {
+        // Update existing session
+        const response = await fetch(
+          `${API_BASE_URL}/study-plans/${editingId}`,
+          {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(dataToSend),
+          }
+        );
+
+        if (!response.ok) {
+          const errorData = await response.text();
+          console.error('❌ Backend error response:', response.status, errorData);
+          throw new Error(`Failed to update study session: ${response.status} ${errorData}`);
+        }
+
+        const data = await response.json();
+        setSessions(
+          sessions.map((s) => (s.id === editingId ? data.data : s))
+        );
+        console.log(`✅ Study session ${editingId} updated`);
+      } else {
+        // Create new session
+        const response = await fetch(
+          `${API_BASE_URL}/study-plans`,
+          {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(dataToSend),
+          }
+        );
+
+        if (!response.ok) {
+          const errorData = await response.text();
+          console.error('❌ Backend error response:', response.status, errorData);
+          throw new Error(`Failed to create study session: ${response.status} ${errorData}`);
+        }
+
+        const data = await response.json();
+        console.log('✅ Create response data:', data);
+        setSessions([data.data, ...sessions]);
+        console.log('✅ New study session created');
+      }
+
+      closeModal();
+      Alert.alert('Success', editingId ? 'Session updated!' : 'Session created!');
+    } catch (error) {
+      console.error('❌ Failed to save session:', error);
+      Alert.alert('Error', 'Failed to save session');
     } finally {
-      setLoading(false);
+      setIsSaving(false);
     }
   };
 
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await fetchData();
-    setRefreshing(false);
-  };
-
-  const formatTimeForAPI = (date: Date | null): string => {
-    if (!date) return "";
-    const hours = String(date.getHours()).padStart(2, "0");
-    const minutes = String(date.getMinutes()).padStart(2, "0");
-    return `${hours}:${minutes}`;
-  };
-
-  const formatDateForAPI = (date: Date | null): string => {
-    if (!date) return "";
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-  };
-
-  const addStudyPlan = async () => {
-    if (!subject.trim() || !studyDate || !startTime || !endTime) {
-      Alert.alert("Error", "Please fill in all required fields");
-      return;
-    }
-
-    // Validate that end time is after start time
-    if (endTime <= startTime) {
-      Alert.alert("Error", "End time must be after start time");
-      return;
-    }
-
-    try {
-      const plan = await studyPlanService.createStudyPlan({
-        subject,
-        description,
-        study_date: formatDateForAPI(studyDate),
-        start_time: formatTimeForAPI(startTime),
-        end_time: formatTimeForAPI(endTime),
-      });
-      setStudyPlans([...studyPlans, plan]);
-      resetStudyForm();
-      setStudyModalVisible(false);
-      Alert.alert("Success", "Study plan created successfully");
-    } catch (err: any) {
-      Alert.alert("Error", err.message || "Failed to create study plan");
-    }
-  };
-
-  const deleteStudyPlan = async (planId: number) => {
-    try {
-      await studyPlanService.deleteStudyPlan(planId);
-      setStudyPlans(studyPlans.filter((p) => p.id !== planId));
-      Alert.alert("Success", "Study plan deleted");
-    } catch (err: any) {
-      Alert.alert("Error", err.message || "Failed to delete study plan");
-    }
-  };
-
-  const addGrade = async () => {
-    if (!gradeSubject.trim() || !gradeValue.trim()) {
-      Alert.alert("Error", "Please fill in all required fields");
-      return;
-    }
-
-    try {
-      const newGrade = await gradeService.createGrade({
-        subject: gradeSubject,
-        grade: gradeValue,
-        remarks,
-      });
-      setGrades([...grades, newGrade]);
-      resetGradeForm();
-      setGradeModalVisible(false);
-      Alert.alert("Success", "Grade added successfully");
-    } catch (err: any) {
-      Alert.alert("Error", err.message || "Failed to create grade");
-    }
-  };
-
-  const deleteGrade = async (gradeId: number) => {
-    try {
-      await gradeService.deleteGrade(gradeId);
-      setGrades(grades.filter((g) => g.id !== gradeId));
-      Alert.alert("Success", "Grade deleted");
-    } catch (err: any) {
-      Alert.alert("Error", err.message || "Failed to delete grade");
-    }
-  };
-
-  const resetStudyForm = () => {
-    setSubject("");
-    setDescription("");
-    setStudyDate(null);
-    setStartTime(null);
-    setEndTime(null);
-  };
-
-  const resetGradeForm = () => {
-    setGradeSubject("");
-    setGradeValue("");
-    setRemarks("");
-  };
-
-  const confirmDelete = (name: string, onDelete: () => void) => {
-    Alert.alert("Delete", `Are you sure you want to delete ${name}?`, [
-      { text: "Cancel" },
-      { text: "Delete", onPress: onDelete, style: "destructive" },
-    ]);
-  };
-
-  const handleStartTimer = (plan: StudyPlan) => {
-    setSelectedPlan(plan);
-    setTimerVisible(true);
-  };
-
-  const handleSessionComplete = (durationMinutes: number) => {
-    // Refresh data after session is logged
-    fetchData();
+  const deleteSession = async (id: number) => {
     Alert.alert(
-      "Great Work! 🎉",
-      `You studied for ${durationMinutes} minutes. Keep up the excellent progress!`
+      'Delete Session',
+      'Are you sure you want to delete this session?',
+      [
+        { text: 'Cancel', onPress: () => {} },
+        {
+          text: 'Delete',
+          onPress: async () => {
+            try {
+              const token = await getToken();
+
+              if (!token) {
+                throw new Error('No authentication token found');
+              }
+
+              const response = await fetch(
+                `${API_BASE_URL}/study-plans/${id}`,
+                {
+                  method: 'DELETE',
+                  headers: {
+                    'Authorization': `Bearer ${token}`,
+                  },
+                }
+              );
+
+              if (!response.ok) {
+                throw new Error('Failed to delete session');
+              }
+
+              setSessions(sessions.filter((s) => s.id !== id));
+              console.log(`✅ Session ${id} deleted`);
+            } catch (error) {
+              console.error('❌ Failed to delete session:', error);
+              Alert.alert('Error', 'Failed to delete session');
+            }
+          },
+        },
+      ]
     );
+  };
+
+  const openModal = (session?: StudySession) => {
+    if (session) {
+      setFormData({
+        subject: session.subject,
+        description: session.description || '',
+        study_date: session.study_date,
+        duration_minutes: calculateDuration(session.start_time, session.end_time).toString(),
+      });
+      setEditingId(session.id);
+    } else {
+      setFormData({
+        subject: '',
+        description: '',
+        study_date: new Date().toISOString().split('T')[0],
+        duration_minutes: '',
+      });
+      setEditingId(null);
+    }
+    setErrors({});
+    setModalVisible(true);
+  };
+
+  const closeModal = () => {
+    setModalVisible(false);
+    setEditingId(null);
+    setErrors({});
+  };
+
+  const formatDate = (dateStr: string): string => {
+    try {
+      const date = new Date(dateStr);
+      const today = new Date();
+      const yesterday = new Date(today);
+      yesterday.setDate(yesterday.getDate() - 1);
+
+      // Format date without time part for comparison
+      const dateOnly = date.toDateString();
+      const todayOnly = today.toDateString();
+      const yesterdayOnly = yesterday.toDateString();
+
+      if (dateOnly === todayOnly) {
+        return 'Today';
+      } else if (dateOnly === yesterdayOnly) {
+        return 'Yesterday';
+      } else {
+        return date.toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+        });
+      }
+    } catch {
+      return dateStr;
+    }
+  };
+
+  /**
+   * Calculate duration between start and end time in minutes
+   */
+  const calculateDuration = (startTime: string, endTime: string): number => {
+    try {
+      const [startHour, startMin] = startTime.split(':').map(Number);
+      const [endHour, endMin] = endTime.split(':').map(Number);
+
+      const startTotalMin = startHour * 60 + startMin;
+      const endTotalMin = endHour * 60 + endMin;
+
+      let duration = endTotalMin - startTotalMin;
+      if (duration < 0) duration += 24 * 60; // Handle next day case
+
+      return duration;
+    } catch {
+      return 0;
+    }
+  };
+
+  /**
+   * Format seconds into HH:MM:SS
+   */
+  const formatTime = (seconds: number): string => {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    const pad = (num: number) => num.toString().padStart(2, '0');
+    return `${pad(hours)}:${pad(minutes)}:${pad(secs)}`;
+  };
+
+  // Timer effect - counts DOWN from duration
+  useEffect(() => {
+    if (timerActive === null || timerPaused || timerSeconds < 0) return;
+
+    // Don't start interval if already at 0
+    if (timerSeconds === 0) return;
+
+    const interval = setInterval(() => {
+      setTimerSeconds((prev) => {
+        const next = prev - 1;
+        return Math.max(next, 0); // Keep it at 0, don't go negative
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [timerActive, timerPaused, timerSeconds]);
+
+  /**
+   * Format and validate time input (HH:MM format)
+   * Accepts 1:30, 13:30, 01:30 and returns HH:MM format
+   */
+  const formatTimeInput = (input: string): string => {
+    if (!input) return '';
+    
+    // Trim whitespace
+    let cleaned = input.trim();
+    
+    // Remove any characters that aren't digits or colon
+    cleaned = cleaned.replace(/[^\d:]/g, '');
+    
+    // Split by colon
+    const parts = cleaned.split(':');
+    
+    if (parts.length !== 2) return cleaned; // Return as-is if not exactly 2 parts
+    
+    let hours = parts[0];
+    let minutes = parts[1];
+    
+    // Handle empty parts
+    if (!hours) hours = '0';
+    if (!minutes) minutes = '0';
+    
+    // Convert to numbers to validate range
+    const hoursNum = parseInt(hours, 10);
+    const minutesNum = parseInt(minutes, 10);
+    
+    // Pad with leading zeros
+    hours = hoursNum.toString().padStart(2, '0');
+    minutes = minutesNum.toString().padStart(2, '0');
+    
+    return `${hours}:${minutes}`;
   };
 
   const styles = StyleSheet.create({
@@ -220,599 +393,580 @@ export default function GradesScreen() {
       flex: 1,
       backgroundColor: isDark ? Colors.dark.background : Colors.background,
     },
-    tabContainer: {
-      flexDirection: "row",
-      backgroundColor: isDark ? Colors.dark.surface : Colors.white,
-      borderBottomWidth: 1,
-      borderBottomColor: isDark ? Colors.dark.border : Colors.border,
-      paddingHorizontal: Spacing.md,
-    },
-    tab: {
-      flex: 1,
-      paddingVertical: Spacing.md,
-      alignItems: "center",
-      borderBottomWidth: 3,
-      borderBottomColor: "transparent",
-    },
-    activeTab: {
-      borderBottomColor: Colors.primary,
-    },
-    tabText: {
-      fontSize: FontSize.base,
-      fontWeight: "600",
-      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
-    },
-    activeTabText: {
-      color: Colors.primary,
-    },
     content: {
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.md,
-    },
-    addButton: {
-      backgroundColor: Colors.primary,
-      borderRadius: BorderRadius.lg,
-      paddingVertical: Spacing.md,
-      paddingHorizontal: Spacing.lg,
-      flexDirection: "row",
-      justifyContent: "center",
-      alignItems: "center",
-      gap: Spacing.md,
-      marginBottom: Spacing.lg,
-      ...Shadows.md,
-    },
-    addButtonText: {
-      color: Colors.white,
-      fontWeight: "bold",
-      fontSize: FontSize.base,
-    },
-    card: {
-      backgroundColor: isDark ? Colors.dark.surface : Colors.white,
-      borderRadius: BorderRadius.lg,
       padding: Spacing.lg,
-      marginBottom: Spacing.md,
-      borderLeftWidth: 4,
-      borderLeftColor: Colors.primary,
-      ...Shadows.md,
     },
-    cardHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
-      marginBottom: Spacing.md,
-      gap: Spacing.md,
+    header: {
+      marginBottom: Spacing.xl,
+      alignItems: 'center',
     },
-    cardTitle: {
-      fontSize: FontSize.lg,
-      fontWeight: "700",
-      color: isDark ? Colors.dark.text : Colors.text,
-      flex: 1,
-    },
-    cardBadge: {
-      backgroundColor: `${Colors.primary}20`,
-      paddingVertical: Spacing.xs,
-      paddingHorizontal: Spacing.sm,
-      borderRadius: BorderRadius.sm,
-      marginBottom: Spacing.sm,
-    },
-    badgeText: {
-      fontSize: FontSize.xs,
-      fontWeight: "600",
-      color: Colors.primary,
-      textTransform: "uppercase",
-      letterSpacing: 0.5,
-    },
-    timeContainer: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: Spacing.md,
-      paddingVertical: Spacing.md,
-      paddingHorizontal: Spacing.md,
-      backgroundColor: `${Colors.primary}10`,
-      borderRadius: BorderRadius.md,
-      marginVertical: Spacing.md,
-    },
-    timeIcon: {
-      color: Colors.primary,
-    },
-    timeText: {
-      fontSize: FontSize.base,
-      fontWeight: "600",
-      color: isDark ? Colors.dark.text : Colors.text,
-      flex: 1,
-    },
-    descriptionText: {
-      fontSize: FontSize.base,
-      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
-      lineHeight: 20,
-      marginBottom: Spacing.md,
-    },
-    cardFooter: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingTop: Spacing.md,
-      borderTopWidth: 1,
-      borderTopColor: isDark ? Colors.dark.border : Colors.border,
-      marginTop: Spacing.md,
-    },
-    cardDate: {
-      fontSize: FontSize.sm,
-      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
-    },
-    deleteButton: {
-      padding: Spacing.sm,
-      borderRadius: BorderRadius.md,
-      backgroundColor: `${Colors.danger}10`,
-    },
-    gradeCard: {
-      backgroundColor: isDark ? Colors.dark.surface : Colors.white,
-      borderRadius: BorderRadius.lg,
-      padding: Spacing.lg,
-      marginBottom: Spacing.md,
-      borderLeftWidth: 4,
-      borderLeftColor: Colors.success,
-      ...Shadows.md,
-    },
-    gradeHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "flex-start",
-      marginBottom: Spacing.md,
-    },
-    gradeTitle: {
-      fontSize: FontSize.lg,
-      fontWeight: "700",
-      color: isDark ? Colors.dark.text : Colors.text,
-      flex: 1,
-    },
-    gradeValue: {
+    title: {
       fontSize: FontSize['2xl'],
-      fontWeight: "700",
-      color: Colors.success,
-      marginBottom: Spacing.sm,
-    },
-    gradeRemark: {
-      fontSize: FontSize.base,
-      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
-      lineHeight: 20,
-    },
-    emptyText: {
-      textAlign: "center",
-      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
-      marginTop: Spacing.xxxl,
-      fontSize: FontSize.base,
-    },
-    inputGroup: {
-      marginBottom: Spacing.lg,
-    },
-    label: {
-      fontSize: FontSize.base,
-      fontWeight: "600",
+      fontWeight: '700',
       color: isDark ? Colors.dark.text : Colors.text,
       marginBottom: Spacing.sm,
     },
-    input: {
-      backgroundColor: isDark ? Colors.dark.background : Colors.background,
+    subtitle: {
+      fontSize: FontSize.base,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
+      textAlign: 'center',
+    },
+    statsContainer: {
+      flexDirection: 'row',
+      gap: Spacing.md,
+      marginBottom: Spacing.xl,
+    },
+    statCard: {
+      flex: 1,
+      backgroundColor: isDark ? Colors.dark.surface : Colors.surface,
       borderRadius: BorderRadius.md,
-      paddingHorizontal: Spacing.md,
-      paddingVertical: Spacing.md,
-      color: isDark ? Colors.dark.text : Colors.text,
+      padding: Spacing.md,
+      alignItems: 'center',
       borderWidth: 1,
       borderColor: isDark ? Colors.dark.border : Colors.border,
     },
-    textArea: {
-      minHeight: 80,
-      textAlignVertical: "top",
+    statNumber: {
+      fontSize: FontSize['2xl'],
+      fontWeight: '700',
+      color: Colors.primary,
+      marginBottom: Spacing.xs,
+    },
+    statLabel: {
+      fontSize: FontSize.sm,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
+      textAlign: 'center',
+    },
+    addButton: {
+      backgroundColor: Colors.primary,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      borderRadius: BorderRadius.lg,
+      paddingVertical: Spacing.md,
+      marginBottom: Spacing.lg,
+      gap: Spacing.sm,
+    },
+    addButtonText: {
+      color: Colors.white,
+      fontSize: FontSize.base,
+      fontWeight: '600',
+    },
+    sectionTitle: {
+      fontSize: FontSize.lg,
+      fontWeight: '700',
+      color: isDark ? Colors.dark.text : Colors.text,
+      marginBottom: Spacing.md,
+      marginTop: Spacing.lg,
+    },
+    sessionCard: {
+      backgroundColor: isDark ? Colors.dark.surface : Colors.surface,
+      borderRadius: BorderRadius.md,
+      padding: Spacing.md,
+      marginBottom: Spacing.md,
+      borderLeftWidth: 4,
+      borderLeftColor: Colors.primary,
+      borderWidth: 1,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
+    },
+    sessionSubject: {
+      fontSize: FontSize.base,
+      fontWeight: '600',
+      color: isDark ? Colors.dark.text : Colors.text,
+      marginBottom: Spacing.xs,
+    },
+    sessionDescription: {
+      fontSize: FontSize.sm,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
+      marginBottom: Spacing.sm,
+    },
+    sessionDetails: {
+      flexDirection: 'row',
+      gap: Spacing.md,
+      marginBottom: Spacing.md,
+      flexWrap: 'wrap',
+    },
+    detailItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Spacing.xs,
+    },
+    detailText: {
+      fontSize: FontSize.sm,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
+    },
+    sessionActions: {
+      flexDirection: 'row',
+      gap: Spacing.sm,
+      marginTop: Spacing.md,
+      paddingTop: Spacing.md,
+      borderTopWidth: 1,
+      borderTopColor: isDark ? Colors.dark.border : Colors.border,
+    },
+    actionButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.sm,
+      borderRadius: BorderRadius.md,
+      gap: Spacing.xs,
+      flex: 1,
+      justifyContent: 'center',
+    },
+    editButton: {
+      backgroundColor: Colors.primary + '20',
+    },
+    deleteButton: {
+      backgroundColor: Colors.danger + '20',
+    },
+    actionButtonText: {
+      fontSize: FontSize.sm,
+      fontWeight: '600',
+      color: Colors.primary,
+    },
+    deleteButtonText: {
+      color: Colors.danger,
+    },
+    emptyContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingVertical: Spacing.xxxl,
+    },
+    emptyIcon: {
+      marginBottom: Spacing.lg,
+    },
+    emptyTitle: {
+      fontSize: FontSize.h4,
+      fontWeight: '600',
+      color: isDark ? Colors.dark.text : Colors.text,
+      marginBottom: Spacing.md,
+      textAlign: 'center',
+    },
+    emptyText: {
+      fontSize: FontSize.base,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
+      textAlign: 'center',
+    },
+    modalContainer: {
+      flex: 1,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      justifyContent: 'flex-end',
     },
     modalContent: {
-      flex: 1,
-      backgroundColor: isDark ? Colors.dark.background : Colors.background,
+      backgroundColor: isDark ? Colors.dark.surface : Colors.surface,
+      borderTopLeftRadius: BorderRadius.xl,
+      borderTopRightRadius: BorderRadius.xl,
+      paddingHorizontal: Spacing.lg,
+      paddingBottom: Spacing.lg,
+      paddingTop: Spacing.md,
+      maxHeight: '80%',
+    },
+    scrollContent: {
+      paddingBottom: Spacing.lg,
     },
     modalHeader: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      paddingHorizontal: Spacing.lg,
-      paddingVertical: Spacing.lg,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: Spacing.lg,
+      paddingBottom: Spacing.md,
       borderBottomWidth: 1,
       borderBottomColor: isDark ? Colors.dark.border : Colors.border,
     },
     modalTitle: {
-      fontSize: FontSize.xl,
-      fontWeight: "700",
+      fontSize: FontSize.h4,
+      fontWeight: '700',
       color: isDark ? Colors.dark.text : Colors.text,
     },
-    scrollContent: {
-      padding: Spacing.lg,
+    formGroup: {
+      marginBottom: Spacing.lg,
     },
-    saveButton: {
-      backgroundColor: Colors.primary,
-      borderRadius: BorderRadius.lg,
+    label: {
+      fontSize: FontSize.sm,
+      fontWeight: '600',
+      color: isDark ? Colors.dark.text : Colors.text,
+      marginBottom: Spacing.xs,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+    },
+    input: {
+      backgroundColor: isDark ? Colors.dark.background : Colors.background,
+      borderRadius: BorderRadius.md,
+      borderWidth: 1,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
+      paddingHorizontal: Spacing.md,
       paddingVertical: Spacing.md,
-      alignItems: "center",
-      flexDirection: "row",
-      justifyContent: "center",
+      color: isDark ? Colors.dark.text : Colors.text,
+      fontSize: FontSize.base,
+    },
+    errorText: {
+      color: Colors.danger,
+      fontSize: FontSize.sm,
+      marginTop: Spacing.xs,
+      fontWeight: '500',
+    },
+    formActions: {
+      flexDirection: 'row',
       gap: Spacing.md,
       marginTop: Spacing.lg,
-      ...Shadows.md,
+      paddingTop: Spacing.lg,
+      borderTopWidth: 1,
+      borderTopColor: isDark ? Colors.dark.border : Colors.border,
+    },
+    saveButton: {
+      flex: 1,
+      backgroundColor: Colors.primary,
+      paddingVertical: Spacing.md,
+      borderRadius: BorderRadius.md,
+      alignItems: 'center',
     },
     saveButtonText: {
       color: Colors.white,
-      fontWeight: "bold",
+      fontWeight: '600',
       fontSize: FontSize.base,
+    },
+    cancelButton: {
+      flex: 1,
+      backgroundColor: isDark ? Colors.dark.border : Colors.border,
+      paddingVertical: Spacing.md,
+      borderRadius: BorderRadius.md,
+      alignItems: 'center',
+    },
+    cancelButtonText: {
+      color: isDark ? Colors.dark.text : Colors.text,
+      fontWeight: '600',
+      fontSize: FontSize.base,
+    },
+    timerContainer: {
+      backgroundColor: Colors.primary + '10',
+      borderRadius: BorderRadius.md,
+      padding: Spacing.md,
+      marginBottom: Spacing.md,
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: Colors.primary,
+    },
+    timerDisplay: {
+      fontSize: FontSize['2xl'],
+      fontWeight: '700',
+      color: Colors.primary,
+      fontFamily: 'monospace',
+      marginBottom: Spacing.sm,
+    },
+    timerLabel: {
+      fontSize: FontSize.sm,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
+      marginBottom: Spacing.md,
+    },
+    timerButtonGroup: {
+      flexDirection: 'row',
+      gap: Spacing.sm,
+    },
+    timerButton: {
+      flexDirection: 'row',
+      flex: 1,
+      paddingVertical: Spacing.sm,
+      paddingHorizontal: Spacing.md,
+      borderRadius: BorderRadius.md,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: Colors.primary,
+    },
+    timerButtonStop: {
+      backgroundColor: Colors.danger,
+    },
+    timerButtonText: {
+      color: Colors.white,
+      fontWeight: '600',
+      fontSize: FontSize.sm,
     },
   });
 
-  if (loading) {
+  if (isLoading) {
     return (
-      <View style={styles.container}>
-        <LoadingIndicator fullScreen label="Loading study planner..." />
+      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
+        <ActivityIndicator size="large" color={Colors.primary} />
       </View>
     );
   }
 
+  const totalSessions = sessions.length;
+
   return (
-    <>
-      <View style={styles.container}>
-        {/* Tab Navigation */}
-        <View style={styles.tabContainer}>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === "study" && styles.activeTab]}
-            onPress={() => setActiveTab("study")}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === "study" && styles.activeTabText,
-              ]}
-            >
-              📅 Study Plans
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.tab, activeTab === "grades" && styles.activeTab]}
-            onPress={() => setActiveTab("grades")}
-          >
-            <Text
-              style={[
-                styles.tabText,
-                activeTab === "grades" && styles.activeTabText,
-              ]}
-            >
-              📊 Grades
-            </Text>
-          </TouchableOpacity>
+    <SafeAreaView style={styles.container}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl refreshing={isRefreshing} onRefresh={handleRefresh} />
+        }
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.title}>Study Planner</Text>
+          <Text style={styles.subtitle}>Plan and track your study sessions</Text>
         </View>
 
-        {/* Content */}
-        <FlatList
-          contentContainerStyle={styles.content}
-          data={activeTab === "study" ? (studyPlans as any) : (grades as any)}
-          scrollEnabled={true}
-          refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-          }
-          ListHeaderComponent={
-            <>
-              {activeTab === "study" && (
-                <StudyStatsCard compact={true} />
-              )}
-              <TouchableOpacity
-                style={styles.addButton}
-                onPress={() =>
-                  activeTab === "study"
-                    ? setStudyModalVisible(true)
-                    : setGradeModalVisible(true)
-                }
-              >
-                <MaterialIcons name="add" size={20} color={Colors.white} />
-                <Text style={styles.addButtonText}>
-                  {activeTab === "study" ? "New Study Plan" : "New Grade"}
-                </Text>
-              </TouchableOpacity>
-            </>
-          }
-          ListEmptyComponent={
-            <Text style={styles.emptyText}>
-              {activeTab === "study"
-                ? "No study plans yet. Create one to get started! 📚"
-                : "No grades yet. Add one to track your progress! 🎯"}
-            </Text>
-          }
-          keyExtractor={(item) => item.id.toString()}
-          renderItem={({ item }) =>
-            activeTab === "study" && "study_date" in item ? (
-              <View style={styles.card}>
-                <View style={styles.cardHeader}>
-                  <View style={{ flex: 1 }}>
-                    <View style={styles.cardBadge}>
-                      <Text style={styles.badgeText}>Study Plan</Text>
+        {/* Statistics */}
+        <View style={styles.statsContainer}>
+          <View style={styles.statCard}>
+            <MaterialIcons name="school" size={24} color={Colors.primary} />
+            <Text style={styles.statNumber}>{totalSessions}</Text>
+            <Text style={styles.statLabel}>Total Sessions</Text>
+          </View>
+        </View>
+
+        {/* Add Button */}
+        <TouchableOpacity style={styles.addButton} onPress={() => openModal()}>
+          <MaterialIcons name="add-circle" size={20} color={Colors.white} />
+          <Text style={styles.addButtonText}>Add Study Session</Text>
+        </TouchableOpacity>
+
+        {/* Sessions List */}
+        {sessions.length > 0 ? (
+          <>
+            <Text style={styles.sectionTitle}>Your Study Sessions</Text>
+            <FlatList
+              data={sessions}
+              scrollEnabled={false}
+              keyExtractor={(item) => item.id.toString()}
+              renderItem={({ item }) => (
+                <View style={styles.sessionCard}>
+                  <Text style={styles.sessionSubject}>{item.subject}</Text>
+                  {item.description && (
+                    <Text style={styles.sessionDescription}>{item.description}</Text>
+                  )}
+
+                  <View style={styles.sessionDetails}>
+                    <View style={styles.detailItem}>
+                      <MaterialIcons name="calendar-today" size={14} color={Colors.primary} />
+                      <Text style={styles.detailText}>{formatDate(item.study_date)}</Text>
                     </View>
-                    <Text style={styles.cardTitle}>{item.subject}</Text>
-                  </View>
-                </View>
-
-                {item.description && (
-                  <Text style={styles.descriptionText}>{item.description}</Text>
-                )}
-
-                <View style={styles.timeContainer}>
-                  <MaterialIcons
-                    name="schedule"
-                    size={20}
-                    color={Colors.primary}
-                    style={styles.timeIcon}
-                  />
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.timeText}>
-                      {new Date(item.study_date).toLocaleDateString('en-US', {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                      })}
-                    </Text>
-                    <Text style={[styles.timeText, { fontSize: FontSize.base, fontWeight: "500" }]}>
-                      {item.start_time} - {item.end_time}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={styles.cardFooter}>
-                  <Text style={styles.cardDate}>
-                    ⏱️ {(() => {
-                      try {
-                        const [startHour, startMin] = item.start_time.split(':').map(Number);
-                        const [endHour, endMin] = item.end_time.split(':').map(Number);
-                        const startTotalMins = startHour * 60 + startMin;
-                        const endTotalMins = endHour * 60 + endMin;
-                        const durationMins = endTotalMins - startTotalMins;
-                        const hours = Math.floor(durationMins / 60);
-                        const mins = durationMins % 60;
-                        
-                        if (hours > 0 && mins > 0) {
-                          return `${hours}h ${mins}m`;
-                        } else if (hours > 0) {
-                          return `${hours}h`;
-                        } else {
-                          return `${mins}m`;
-                        }
-                      } catch {
-                        return 'N/A';
-                      }
-                    })()}
-                  </Text>
-                  <View style={{ flexDirection: 'row', gap: Spacing.md }}>
-                    <TouchableOpacity
-                      style={{
-                        paddingVertical: Spacing.xs,
-                        paddingHorizontal: Spacing.md,
-                        backgroundColor: Colors.primary,
-                        borderRadius: BorderRadius.md,
-                      }}
-                      onPress={() => handleStartTimer(item)}
-                    >
-                      <Text style={{ color: Colors.white, fontWeight: '600', fontSize: FontSize.sm }}>
-                        ▶️ Start
+                    <View style={styles.detailItem}>
+                      <MaterialIcons name="timer" size={14} color={Colors.primary} />
+                      <Text style={styles.detailText}>
+                        {calculateDuration(item.start_time, item.end_time)} min
                       </Text>
+                    </View>
+                  </View>
+
+                  {/* Timer for active session */}
+                  {timerActive === item.id && (
+                    <View style={styles.timerContainer}>
+                      <Text style={styles.timerLabel}>
+                        {timerPaused ? '⏸️ Paused' : timerSeconds === 0 ? '✅ Completed!' : '⏱️ Session Timer'}
+                      </Text>
+                      <Text style={styles.timerDisplay}>{formatTime(timerSeconds)}</Text>
+                      
+                      {/* Show completion message */}
+                      {timerSeconds === 0 && (
+                        <Text
+                          style={[
+                            styles.timerLabel,
+                            {
+                              color: Colors.primary,
+                              fontSize: FontSize.base,
+                              fontWeight: '600',
+                              marginBottom: Spacing.md,
+                            },
+                          ]}
+                        >
+                          Great job! Session completed!
+                        </Text>
+                      )}
+                      
+                      <View style={styles.timerButtonGroup}>
+                        <TouchableOpacity
+                          style={[styles.timerButton, styles.timerButtonStop]}
+                          onPress={() => {
+                            setTimerActive(null);
+                            setTimerSeconds(0);
+                            setTimerPaused(false);
+                          }}
+                        >
+                          <MaterialIcons
+                            name={timerSeconds === 0 ? 'check-circle' : 'stop-circle'}
+                            size={20}
+                            color={Colors.white}
+                            style={{ marginRight: Spacing.xs }}
+                          />
+                          <Text style={styles.timerButtonText}>
+                            {timerSeconds === 0 ? 'Done' : 'Stop'}
+                          </Text>
+                        </TouchableOpacity>
+                        {timerSeconds > 0 && (
+                          <TouchableOpacity
+                            style={styles.timerButton}
+                            onPress={() => setTimerPaused(!timerPaused)}
+                          >
+                            <MaterialIcons
+                              name={timerPaused ? 'play-circle' : 'pause-circle'}
+                              size={20}
+                              color={Colors.white}
+                              style={{ marginRight: Spacing.xs }}
+                            />
+                            <Text style={styles.timerButtonText}>
+                              {timerPaused ? 'Resume' : 'Pause'}
+                            </Text>
+                          </TouchableOpacity>
+                        )}
+                      </View>
+                    </View>
+                  )}
+
+                  <View style={styles.sessionActions}>
+                    {timerActive !== item.id && (
+                      <TouchableOpacity
+                        style={[styles.actionButton, { backgroundColor: Colors.primary + '20' }]}
+                        onPress={() => {
+                          const durationInSeconds = calculateDuration(item.start_time, item.end_time) * 60;
+                          setTimerActive(item.id);
+                          setTimerSeconds(durationInSeconds);
+                          setTimerDuration(durationInSeconds);
+                          setTimerPaused(false);
+                        }}
+                      >
+                        <MaterialIcons name="timer" size={16} color={Colors.primary} />
+                        <Text style={styles.actionButtonText}>Start Timer</Text>
+                      </TouchableOpacity>
+                    )}
+                    <TouchableOpacity
+                      style={[styles.actionButton, styles.editButton]}
+                      onPress={() => openModal(item)}
+                    >
+                      <MaterialIcons name="edit" size={16} color={Colors.primary} />
+                      <Text style={styles.actionButtonText}>Edit</Text>
                     </TouchableOpacity>
                     <TouchableOpacity
-                      style={{ padding: Spacing.sm, borderRadius: BorderRadius.md, backgroundColor: `${Colors.danger}10` }}
-                      onPress={() =>
-                        confirmDelete(item.subject, () =>
-                          deleteStudyPlan(item.id)
-                        )
-                      }
+                      style={[styles.actionButton, styles.deleteButton]}
+                      onPress={() => deleteSession(item.id)}
                     >
-                      <MaterialIcons name="delete" size={20} color={Colors.danger} />
+                      <MaterialIcons name="delete" size={16} color={Colors.danger} />
+                      <Text style={[styles.actionButtonText, styles.deleteButtonText]}>Delete</Text>
                     </TouchableOpacity>
                   </View>
                 </View>
+              )}
+            />
+          </>
+        ) : (
+          <View style={styles.emptyContainer}>
+            <View style={styles.emptyIcon}>
+              <MaterialIcons name="school" size={56} color={Colors.primary} />
+            </View>
+            <Text style={styles.emptyTitle}>No Study Sessions</Text>
+            <Text style={styles.emptyText}>
+              Create your first study session to get started
+            </Text>
+          </View>
+        )}
+      </ScrollView>
+
+      {/* Add/Edit Modal */}
+      <Modal
+        visible={modalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={closeModal}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <View style={styles.modalHeader}>
+              <Text style={styles.modalTitle}>
+                {editingId ? 'Edit Session' : 'Add Study Session'}
+              </Text>
+              <TouchableOpacity onPress={closeModal}>
+                <MaterialIcons name="close" size={24} color={isDark ? Colors.dark.text : Colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView style={styles.scrollContent} showsVerticalScrollIndicator={false}>
+              {/* Subject */}
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Subject</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g., Mathematics, Physics"
+                  placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
+                  value={formData.subject}
+                  onChangeText={(text) => {
+                    setFormData({ ...formData, subject: text });
+                    if (errors.subject) setErrors({ ...errors, subject: '' });
+                  }}
+                />
+                {errors.subject && <Text style={styles.errorText}>{errors.subject}</Text>}
               </View>
-            ) : activeTab === "grades" && "grade" in item ? (
-              <View style={styles.gradeCard}>
-                <View style={styles.gradeHeader}>
-                  <View style={{ flex: 1 }}>
-                    <Text style={styles.gradeTitle}>{item.subject}</Text>
-                    <Text style={styles.gradeValue}>{item.grade}</Text>
-                  </View>
-                  <TouchableOpacity
-                    style={styles.deleteButton}
-                    onPress={() =>
-                      confirmDelete(item.subject, () =>
-                        deleteGrade(item.id)
-                      )
-                    }
-                  >
-                    <MaterialIcons name="delete" size={20} color={Colors.danger} />
-                  </TouchableOpacity>
-                </View>
-                {item.remarks && (
-                  <Text style={styles.gradeRemark}>{item.remarks}</Text>
+
+              {/* Description */}
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Description (Optional)</Text>
+                <TextInput
+                  style={[styles.input, { height: 80 }]}
+                  placeholder="What will you study?"
+                  placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
+                  value={formData.description}
+                  onChangeText={(text) => setFormData({ ...formData, description: text })}
+                  multiline
+                  textAlignVertical="top"
+                />
+              </View>
+
+              {/* Date */}
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Date</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
+                  value={formData.study_date}
+                  onChangeText={(text) => {
+                    setFormData({ ...formData, study_date: text });
+                    if (errors.study_date) setErrors({ ...errors, study_date: '' });
+                  }}
+                />
+                {errors.study_date && <Text style={styles.errorText}>{errors.study_date}</Text>}
+              </View>
+
+              {/* Duration */}
+              <View style={styles.formGroup}>
+                <Text style={styles.label}>Duration (Minutes)</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="e.g., 60, 90, 120"
+                  placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
+                  value={formData.duration_minutes}
+                  onChangeText={(text) => {
+                    setFormData({ ...formData, duration_minutes: text });
+                    if (errors.duration_minutes) setErrors({ ...errors, duration_minutes: '' });
+                  }}
+                  keyboardType="numeric"
+                />
+                {errors.duration_minutes && <Text style={styles.errorText}>{errors.duration_minutes}</Text>}
+              </View>
+            </ScrollView>
+
+            {/* Actions */}
+            <View style={styles.formActions}>
+              <TouchableOpacity style={styles.cancelButton} onPress={closeModal} disabled={isSaving}>
+                <Text style={styles.cancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.saveButton}
+                onPress={saveSession}
+                disabled={isSaving}
+              >
+                {isSaving ? (
+                  <ActivityIndicator size="small" color={Colors.white} />
+                ) : (
+                  <Text style={styles.saveButtonText}>
+                    {editingId ? 'Update' : 'Create'}
+                  </Text>
                 )}
-              </View>
-            ) : null
-          }
-        />
-      </View>
-
-      {/* Study Plan Modal */}
-      <Modal
-        visible={studyModalVisible}
-        animationType="slide"
-        onRequestClose={() => setStudyModalVisible(false)}
-      >
-        <View style={styles.modalContent}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>📚 New Study Plan</Text>
-            <TouchableOpacity onPress={() => setStudyModalVisible(false)}>
-              <MaterialIcons
-                name="close"
-                size={24}
-                color={isDark ? Colors.dark.text : Colors.text}
-              />
-            </TouchableOpacity>
+              </TouchableOpacity>
+            </View>
           </View>
-
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Subject *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter subject name"
-                placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
-                value={subject}
-                onChangeText={setSubject}
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Description</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="What will you study? (e.g., Chapter 5, Practice Problems)"
-                placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
-                value={description}
-                onChangeText={setDescription}
-                multiline
-              />
-            </View>
-
-            {/* Date Picker */}
-            <DateTimePicker
-              label="Study Date"
-              value={studyDate}
-              onChange={setStudyDate}
-              mode="date"
-              required
-              placeholder="Select study date"
-            />
-
-            {/* Start Time Picker */}
-            <DateTimePicker
-              label="Start Time"
-              value={startTime}
-              onChange={setStartTime}
-              mode="time"
-              required
-              placeholder="Select start time"
-            />
-
-            {/* End Time Picker */}
-            <DateTimePicker
-              label="End Time"
-              value={endTime}
-              onChange={setEndTime}
-              mode="time"
-              required
-              placeholder="Select end time"
-            />
-
-            <TouchableOpacity
-              style={styles.saveButton}
-              onPress={addStudyPlan}
-            >
-              <MaterialIcons name="check-circle" size={20} color={Colors.white} />
-              <Text style={styles.saveButtonText}>Save Study Plan</Text>
-            </TouchableOpacity>
-          </ScrollView>
         </View>
       </Modal>
-
-      {/* Grade Modal */}
-      <Modal
-        visible={gradeModalVisible}
-        animationType="slide"
-        onRequestClose={() => setGradeModalVisible(false)}
-      >
-        <View style={styles.modalContent}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>📊 New Grade</Text>
-            <TouchableOpacity onPress={() => setGradeModalVisible(false)}>
-              <MaterialIcons
-                name="close"
-                size={24}
-                color={isDark ? Colors.dark.text : Colors.text}
-              />
-            </TouchableOpacity>
-          </View>
-
-          <ScrollView
-            contentContainerStyle={styles.scrollContent}
-            showsVerticalScrollIndicator={false}
-          >
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Subject *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Enter subject name"
-                placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
-                value={gradeSubject}
-                onChangeText={setGradeSubject}
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Grade *</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="e.g., A, B+, 95, 4.0"
-                placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
-                value={gradeValue}
-                onChangeText={setGradeValue}
-              />
-            </View>
-
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Remarks</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="Comments, notes, or feedback"
-                placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
-                value={remarks}
-                onChangeText={setRemarks}
-                multiline
-              />
-            </View>
-
-            <TouchableOpacity
-              style={styles.saveButton}
-              onPress={addGrade}
-            >
-              <MaterialIcons name="check-circle" size={20} color={Colors.white} />
-              <Text style={styles.saveButtonText}>Save Grade</Text>
-            </TouchableOpacity>
-          </ScrollView>
-        </View>
-      </Modal>
-
-      {/* Study Timer Modal */}
-      {selectedPlan && (
-        <StudyTimer
-          visible={timerVisible}
-          subject={selectedPlan.subject}
-          plannedDurationMinutes={(() => {
-            try {
-              const [startHour, startMin] = selectedPlan.start_time.split(':').map(Number);
-              const [endHour, endMin] = selectedPlan.end_time.split(':').map(Number);
-              const startTotalMins = startHour * 60 + startMin;
-              const endTotalMins = endHour * 60 + endMin;
-              return endTotalMins - startTotalMins;
-            } catch {
-              return 60;
-            }
-          })()}
-          studyPlanId={selectedPlan.id}
-          onClose={() => {
-            setTimerVisible(false);
-            setSelectedPlan(null);
-          }}
-          onSessionComplete={handleSessionComplete}
-        />
-      )}
-    </>
+    </SafeAreaView>
   );
 }

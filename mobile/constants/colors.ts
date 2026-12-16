@@ -20,6 +20,7 @@ export const Colors = {
   white: '#FFFFFF',
   background: '#F8FAFC',        // Light background
   surface: '#FFFFFF',           // Surface/card background
+  card: '#FFFFFF',              // Card background (alias for surface)
   text: '#1E293B',              // Main text color
   textSecondary: '#64748B',     // Secondary text
   border: '#E2E8F0',            // Border color
@@ -41,6 +42,7 @@ export const Colors = {
   dark: {
     background: '#1a1a1a',
     surface: '#2a2a2a',
+    card: '#2a2a2a',
     text: '#ffffff',
     textSecondary: '#aaa',
     border: '#444',
@@ -52,6 +54,7 @@ export const Colors = {
   pending: '#F59E0B',           // Pending state
   completed: '#16A34A',         // Completed state
   inProgress: '#3B82F6',        // In progress state
+  error: '#DC2626',             // Alias for danger
 
   // Dashboard card colors
   taskCard: '#FF6B6B',          // Task card accent
@@ -67,3 +70,6 @@ export const Palette = {
   success: Colors.success,
   warning: Colors.warning,
 };
+
+// Alias for error color
+export const ErrorColor = Colors.danger;

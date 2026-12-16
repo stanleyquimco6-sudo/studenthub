@@ -1,13 +1,3 @@
-/**
- * API Configuration and HTTP Client Setup
- * Centralized API configuration with Axios
- * 
- * IMPORTANT: Before running the app on a physical device:
- * 1. Find your computer's local IPv4 address (run: ipconfig)
- * 2. Replace API_BASE_URL with your actual backend URL
- * Example: http://192.168.1.100:8000/api
- */
-
 import axios, { AxiosError, AxiosInstance, AxiosResponse } from 'axios';
 import * as SecureStore from 'expo-secure-store';
 
@@ -16,7 +6,8 @@ import * as SecureStore from 'expo-secure-store';
 // ============================================================================
 // For localhost testing: http://127.0.0.1:8000/api
 // For physical device testing: http://192.168.0.170:8000/api
-// Ask user if not set
+// For Android emulator (BlueStacks, Android Studio): http://10.0.2.2:8000/api  <-- USE THIS
+// For iOS simulator: http://127.0.0.1:8000/api
 export const API_BASE_URL = 'http://192.168.0.170:8000/api';
 
 // Token storage key
@@ -26,6 +17,7 @@ const TOKEN_KEY = 'studenthub_auth_token';
 // API Instance with Interceptors
 // ============================================================================
 let apiClient: AxiosInstance | null = null;
+let currentToken: string | null = null;
 
 /**
  * Initialize API client with token from SecureStore
@@ -48,22 +40,15 @@ export async function initializeApiClient(): Promise<AxiosInstance> {
   });
 
   // Request interceptor - Add token to every request
-  apiClient.interceptors.request.use(
-    async (config) => {
-      try {
-        const token = await SecureStore.getItemAsync(TOKEN_KEY);
-        if (token) {
-          config.headers.Authorization = `Bearer ${token}`;
-        }
-      } catch (error) {
-        console.error('Error retrieving token:', error);
-      }
-      return config;
-    },
-    (error) => {
-      return Promise.reject(error);
+  apiClient.interceptors.request.use((config) => {
+    if (currentToken) {
+      config.headers.Authorization = `Bearer ${currentToken}`;
+      console.log('🔑 Token added to request:', config.url, 'Token:', currentToken.substring(0, 20) + '...');
+    } else {
+      console.warn('⚠️ No token available for request:', config.url);
     }
-  );
+    return config;
+  });
 
   // Response interceptor - Handle errors
   apiClient.interceptors.response.use(
@@ -75,6 +60,8 @@ export async function initializeApiClient(): Promise<AxiosInstance> {
       // Log error details (but not sensitive data)
       if (error.response) {
         console.error('❌ API Error:', error.response.status, error.response.statusText, error.config?.url);
+        console.error('❌ Response data:', error.response.data);
+        console.error('❌ Request headers:', error.config?.headers);
       } else if (error.request) {
         console.error('❌ Network Error: No response from', API_BASE_URL);
       } else {
@@ -102,9 +89,13 @@ export async function getApiClient(): Promise<AxiosInstance> {
  */
 export async function saveToken(token: string): Promise<void> {
   try {
+    console.log('💾 Saving token to SecureStore...');
     await SecureStore.setItemAsync(TOKEN_KEY, token);
+    // Also store in memory for interceptor use
+    currentToken = token;
+    console.log('✅ Token saved successfully. First 20 chars:', token.substring(0, 20) + '...');
   } catch (error) {
-    console.error('Error saving token:', error);
+    console.error('❌ Error saving token:', error);
     throw error;
   }
 }
@@ -126,11 +117,15 @@ export async function getToken(): Promise<string | null> {
  */
 export async function clearToken(): Promise<void> {
   try {
+    console.log('🗑️ Attempting to clear token from SecureStore...');
     await SecureStore.deleteItemAsync(TOKEN_KEY);
+    // Also clear from memory
+    currentToken = null;
+    console.log('✅ Token cleared successfully');
     // Reset API client to force re-initialization
     apiClient = null;
   } catch (error) {
-    console.error('Error clearing token:', error);
+    console.error('❌ Error clearing token:', error);
     throw error;
   }
 }
@@ -141,6 +136,10 @@ export async function clearToken(): Promise<void> {
 export async function hasValidToken(): Promise<boolean> {
   try {
     const token = await getToken();
+    if (token) {
+      currentToken = token;
+      console.log('🔄 Token restored from SecureStore');
+    }
     return !!token;
   } catch (error) {
     console.error('Error checking token:', error);

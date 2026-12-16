@@ -6,8 +6,9 @@ import {
     TouchableOpacity,
     useColorScheme,
     ViewStyle,
+    ActivityIndicator,
 } from "react-native";
-import { BorderRadius, Colors, FontSize } from "../constants";
+import { BorderRadius, Colors, FontSize, Spacing, Shadows } from "../constants";
 
 interface ButtonProps {
   onPress: () => void;
@@ -17,11 +18,12 @@ interface ButtonProps {
   style?: ViewStyle;
   textStyle?: TextStyle;
   disabled?: boolean;
+  isLoading?: boolean;
 }
 
 /**
  * Reusable Button component with multiple variants
- * Use for consistent button styling across screens
+ * Uses design system colors, typography, and shadows
  */
 export const Button: React.FC<ButtonProps> = ({
   onPress,
@@ -31,6 +33,7 @@ export const Button: React.FC<ButtonProps> = ({
   style,
   textStyle,
   disabled = false,
+  isLoading = false,
 }) => {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
@@ -38,15 +41,24 @@ export const Button: React.FC<ButtonProps> = ({
   const getVariantStyles = () => {
     switch (variant) {
       case "primary":
-        return { backgroundColor: Colors.primary };
+        return { 
+          backgroundColor: Colors.primary,
+          shadowColor: Colors.primary,
+        };
       case "secondary":
         return {
           backgroundColor: isDark ? Colors.dark.border : Colors.border,
         };
       case "danger":
-        return { backgroundColor: Colors.danger };
+        return { 
+          backgroundColor: Colors.danger,
+          shadowColor: Colors.danger,
+        };
       case "success":
-        return { backgroundColor: Colors.success };
+        return { 
+          backgroundColor: Colors.success,
+          shadowColor: Colors.success,
+        };
       default:
         return { backgroundColor: Colors.primary };
     }
@@ -55,28 +67,15 @@ export const Button: React.FC<ButtonProps> = ({
   const getSizeStyles = () => {
     switch (size) {
       case "small":
-        return { paddingVertical: 8, paddingHorizontal: 12 };
+        return { paddingVertical: Spacing.sm, paddingHorizontal: Spacing.md };
       case "medium":
-        return { paddingVertical: 12, paddingHorizontal: 16 };
+        return { paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg };
       case "large":
-        return { paddingVertical: 16, paddingHorizontal: 20 };
+        return { paddingVertical: Spacing.lg, paddingHorizontal: Spacing.xl };
       default:
-        return { paddingVertical: 12, paddingHorizontal: 16 };
+        return { paddingVertical: Spacing.md, paddingHorizontal: Spacing.lg };
     }
   };
-
-  const styles = StyleSheet.create({
-    button: {
-      borderRadius: BorderRadius.md,
-      justifyContent: "center",
-      alignItems: "center",
-      opacity: disabled ? 0.5 : 1,
-    },
-    text: {
-      fontWeight: "600",
-      color: "#fff",
-    },
-  });
 
   const getTextSize = () => {
     switch (size) {
@@ -91,12 +90,35 @@ export const Button: React.FC<ButtonProps> = ({
     }
   };
 
+  const styles = StyleSheet.create({
+    button: {
+      borderRadius: BorderRadius.md,
+      justifyContent: "center",
+      alignItems: "center",
+      opacity: disabled ? 0.5 : 1,
+      flexDirection: "row",
+      gap: Spacing.sm,
+      ...Shadows.md,
+    },
+    text: {
+      fontWeight: "600",
+      color: variant === "secondary" ? (isDark ? Colors.dark.text : Colors.text) : Colors.white,
+    },
+  });
+
   return (
     <TouchableOpacity
       style={[styles.button, getVariantStyles(), getSizeStyles(), style]}
       onPress={onPress}
-      disabled={disabled}
+      disabled={disabled || isLoading}
+      activeOpacity={0.8}
     >
+      {isLoading ? (
+        <ActivityIndicator 
+          size="small" 
+          color={variant === "secondary" ? (isDark ? Colors.dark.text : Colors.text) : Colors.white} 
+        />
+      ) : null}
       <Text style={[styles.text, { fontSize: getTextSize() }, textStyle]}>
         {title}
       </Text>

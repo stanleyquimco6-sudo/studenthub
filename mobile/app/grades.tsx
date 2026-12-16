@@ -533,7 +533,7 @@ export default function StudyPlannerScreen() {
   });
 
   const generateCalendarDays = (dateStr: string) => {
-    const [year, month, day] = dateStr.split("-").map(Number);
+    const [year, month] = dateStr.split("-").map(Number);
     const firstDay = new Date(year, month - 1, 1);
     const lastDay = new Date(year, month, 0);
     const daysInMonth = lastDay.getDate();
@@ -1328,3 +1328,4 @@ export default function StudyPlannerScreen() {
     </SafeAreaView>
   );
 }
+

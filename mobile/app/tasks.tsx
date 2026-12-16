@@ -16,9 +16,8 @@ import {
 import {
   BorderRadius,
   Colors,
-  Padding,
+  FontSize,
   Spacing,
-  Typography,
 } from "../constants";
 
 interface Task {
@@ -55,7 +54,7 @@ export default function TasksScreen() {
   const styles = StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: isDark ? Colors.dark.background : Colors.light.background,
+      backgroundColor: isDark ? Colors.dark.background : Colors.background,
     },
     safeArea: {
       flex: 1,
@@ -97,22 +96,22 @@ export default function TasksScreen() {
     },
     statCard: {
       flex: 1,
-      backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
+      backgroundColor: isDark ? Colors.dark.card : Colors.card,
       borderRadius: BorderRadius.lg,
       padding: Spacing.md,
       alignItems: "center",
       borderWidth: 1,
-      borderColor: isDark ? Colors.dark.border : Colors.light.border,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
     },
     statNumber: {
-      fontSize: Typography.sizes.h2,
+      fontSize: FontSize.h2,
       fontWeight: "700",
       color: Colors.primary,
       marginVertical: Spacing.xs,
     },
     statLabel: {
-      fontSize: Typography.sizes.caption,
-      color: isDark ? Colors.dark.textSecondary : Colors.light.textSecondary,
+      fontSize: FontSize.caption,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
       textAlign: "center",
     },
     inputContainer: {
@@ -122,14 +121,14 @@ export default function TasksScreen() {
     },
     input: {
       flex: 1,
-      backgroundColor: isDark ? Colors.dark.background : Colors.light.background,
+      backgroundColor: isDark ? Colors.dark.background : Colors.background,
       borderRadius: BorderRadius.md,
       borderWidth: 1,
-      borderColor: isDark ? Colors.dark.border : Colors.light.border,
-      paddingHorizontal: Padding.input,
-      paddingVertical: Padding.input,
-      color: isDark ? Colors.dark.text : Colors.light.text,
-      fontSize: Typography.sizes.body,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.md,
+      color: isDark ? Colors.dark.text : Colors.text,
+      fontSize: FontSize.body,
     },
     addButton: {
       backgroundColor: Colors.primary,
@@ -144,14 +143,14 @@ export default function TasksScreen() {
     },
     addButtonText: {
       color: "#fff",
-      fontSize: Typography.sizes.body,
+      fontSize: FontSize.body,
       fontWeight: "600",
     },
     taskListContainer: {
       flex: 1,
     },
     taskCard: {
-      backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
+      backgroundColor: isDark ? Colors.dark.card : Colors.card,
       borderRadius: BorderRadius.lg,
       padding: Spacing.md,
       marginBottom: Spacing.md,
@@ -161,7 +160,7 @@ export default function TasksScreen() {
       alignItems: "center",
       gap: Spacing.md,
       borderWidth: 1,
-      borderColor: isDark ? Colors.dark.border : Colors.light.border,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
     },
     taskCardCompleted: {
       borderLeftColor: Colors.success,
@@ -178,18 +177,18 @@ export default function TasksScreen() {
       justifyContent: "center",
     },
     taskTitle: {
-      fontSize: Typography.sizes.h5,
+      fontSize: FontSize.h5,
       fontWeight: "600",
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       marginBottom: Spacing.xs,
     },
     taskTitleCompleted: {
       textDecorationLine: "line-through",
-      color: isDark ? Colors.dark.textSecondary : Colors.light.textSecondary,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
     },
     taskSubject: {
-      fontSize: Typography.sizes.caption,
-      color: isDark ? Colors.dark.textSecondary : Colors.light.textSecondary,
+      fontSize: FontSize.caption,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
       fontWeight: "500",
     },
     taskActions: {
@@ -210,15 +209,15 @@ export default function TasksScreen() {
       marginBottom: Spacing.lg,
     },
     emptyTitle: {
-      fontSize: Typography.sizes.h4,
+      fontSize: FontSize.h4,
       fontWeight: "600",
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       marginBottom: Spacing.md,
       textAlign: "center",
     },
     emptyText: {
-      fontSize: Typography.sizes.body,
-      color: isDark ? Colors.dark.textSecondary : Colors.light.textSecondary,
+      fontSize: FontSize.body,
+      color: isDark ? Colors.dark.textSecondary : Colors.textSecondary,
       textAlign: "center",
     },
     modalOverlay: {
@@ -229,39 +228,39 @@ export default function TasksScreen() {
       paddingHorizontal: Spacing.lg,
     },
     modalContent: {
-      backgroundColor: isDark ? Colors.dark.card : Colors.light.card,
+      backgroundColor: isDark ? Colors.dark.card : Colors.card,
       borderRadius: BorderRadius.xl,
       padding: Spacing.lg,
       width: "100%",
       maxWidth: 400,
       borderWidth: 1,
-      borderColor: isDark ? Colors.dark.border : Colors.light.border,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
     },
     modalTitle: {
-      fontSize: Typography.sizes.h4,
+      fontSize: FontSize.h4,
       fontWeight: "700",
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       marginBottom: Spacing.lg,
     },
     modalInput: {
-      backgroundColor: isDark ? Colors.dark.background : Colors.light.background,
+      backgroundColor: isDark ? Colors.dark.background : Colors.background,
       borderRadius: BorderRadius.md,
       borderWidth: 1,
-      borderColor: isDark ? Colors.dark.border : Colors.light.border,
-      paddingHorizontal: Padding.input,
-      paddingVertical: Padding.input,
-      color: isDark ? Colors.dark.text : Colors.light.text,
-      fontSize: Typography.sizes.body,
+      borderColor: isDark ? Colors.dark.border : Colors.border,
+      paddingHorizontal: Spacing.md,
+      paddingVertical: Spacing.md,
+      color: isDark ? Colors.dark.text : Colors.text,
+      fontSize: FontSize.body,
       marginBottom: Spacing.md,
     },
     modalInputLabel: {
-      fontSize: Typography.sizes.body,
+      fontSize: FontSize.body,
       fontWeight: "600",
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
       marginBottom: Spacing.sm,
     },
     errorText: {
-      fontSize: Typography.sizes.caption,
+      fontSize: FontSize.caption,
       color: Colors.error,
       marginBottom: Spacing.md,
     },
@@ -272,7 +271,7 @@ export default function TasksScreen() {
     },
     modalButton: {
       flex: 1,
-      paddingVertical: Padding.button,
+      paddingVertical: Spacing.button,
       borderRadius: BorderRadius.md,
       justifyContent: "center",
       alignItems: "center",
@@ -281,17 +280,17 @@ export default function TasksScreen() {
       backgroundColor: Colors.primary,
     },
     modalButtonSecondary: {
-      backgroundColor: isDark ? Colors.dark.border : Colors.light.border,
+      backgroundColor: isDark ? Colors.dark.border : Colors.border,
     },
     modalButtonText: {
       fontWeight: "600",
-      fontSize: Typography.sizes.body,
+      fontSize: FontSize.body,
     },
     modalButtonPrimaryText: {
       color: "#fff",
     },
     modalButtonSecondaryText: {
-      color: isDark ? Colors.dark.text : Colors.light.text,
+      color: isDark ? Colors.dark.text : Colors.text,
     },
     flatListContent: {
       paddingBottom: Spacing.lg,
@@ -410,7 +409,7 @@ export default function TasksScreen() {
                   color={
                     isDark
                       ? Colors.dark.textSecondary
-                      : Colors.light.textSecondary
+                      : Colors.textSecondary
                   }
                 />
               </View>
@@ -497,7 +496,7 @@ export default function TasksScreen() {
               placeholderTextColor={
                 isDark
                   ? Colors.dark.textSecondary
-                  : Colors.light.textSecondary
+                  : Colors.textSecondary
               }
               value={newTaskTitle}
               onChangeText={setNewTaskTitle}
@@ -510,7 +509,7 @@ export default function TasksScreen() {
               placeholderTextColor={
                 isDark
                   ? Colors.dark.textSecondary
-                  : Colors.light.textSecondary
+                  : Colors.textSecondary
               }
               value={newTaskSubject}
               onChangeText={setNewTaskSubject}
@@ -547,3 +546,6 @@ export default function TasksScreen() {
     </SafeAreaView>
   );
 }
+
+
+

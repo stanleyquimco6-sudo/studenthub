@@ -9,37 +9,51 @@ interface StatCardProps {
   value: string | number;
   subtitle?: string;
   borderColor?: string;
+  icon?: string;
 }
 
 /**
  * Reusable Stat Card component for dashboard stats
- * Used to display key metrics with consistent styling
+ * Displays metrics with consistent styling and visual hierarchy
  */
 export const StatCard: React.FC<StatCardProps> = ({
   title,
   value,
   subtitle,
   borderColor = Colors.primary,
+  icon,
 }) => {
   const styles = StyleSheet.create({
     container: {
       borderLeftColor: borderColor,
     },
+    valueStyle: {
+      color: borderColor,
+      marginVertical: Spacing.sm,
+    },
   });
 
   return (
-    <Card style={styles.container} borderLeftColor={borderColor}>
-      <ThemedText variant="h6" color="textSecondary">
-        {title}
+    <Card style={styles.container} borderLeftColor={borderColor} variant="elevated">
+      <ThemedText 
+        variant="caption" 
+        color="textSecondary"
+        style={{ marginBottom: Spacing.xs }}
+      >
+        {title.toUpperCase()}
       </ThemedText>
       <ThemedText
         variant="h1"
-        style={{ color: Colors.primary, marginVertical: Spacing.sm }}
+        style={styles.valueStyle}
       >
         {value}
       </ThemedText>
       {subtitle && (
-        <ThemedText variant="caption" color="textSecondary">
+        <ThemedText 
+          variant="caption" 
+          color="textSecondary"
+          style={{ marginTop: Spacing.sm }}
+        >
           {subtitle}
         </ThemedText>
       )}

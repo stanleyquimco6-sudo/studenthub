@@ -13,7 +13,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->api(\Illuminate\Http\Middleware\HandleCors::class);
+        $middleware->api([
+            \Illuminate\Http\Middleware\HandleCors::class,
+            \App\Http\Middleware\ParseJsonRequest::class,
+        ]);
         
         // For API routes, return 401 instead of redirecting to login
         $middleware->redirectTo(function (Request $request) {

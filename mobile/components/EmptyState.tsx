@@ -1,6 +1,6 @@
 /**
  * EmptyState Component
- * Display when no data is available
+ * Display when no data is available with professional styling
  */
 
 import React from 'react';
@@ -14,7 +14,7 @@ import {
   TextStyle,
 } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
-import { Colors, Spacing, FontSize } from '../constants';
+import { Colors, Spacing, FontSize, BorderRadius, Shadows } from '../constants';
 
 interface EmptyStateProps {
   /**
@@ -87,9 +87,13 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       alignItems: 'center',
       paddingHorizontal: Spacing.lg,
       paddingVertical: Spacing.xxxl,
+      minHeight: 300,
     },
     icon: {
       marginBottom: Spacing.lg,
+      padding: Spacing.lg,
+      backgroundColor: isDark ? Colors.dark.border : Colors.primaryLight,
+      borderRadius: BorderRadius.full,
     },
     title: {
       fontSize: FontSize.lg,
@@ -109,10 +113,11 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       backgroundColor: Colors.primary,
       paddingVertical: Spacing.md,
       paddingHorizontal: Spacing.lg,
-      borderRadius: 8,
+      borderRadius: BorderRadius.md,
       flexDirection: 'row',
       alignItems: 'center',
       gap: Spacing.sm,
+      ...Shadows.md,
     },
     actionButtonText: {
       color: Colors.white,
@@ -132,8 +137,12 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       {description && <Text style={styles.description}>{description}</Text>}
 
       {actionLabel && onAction && (
-        <TouchableOpacity style={styles.actionButton} onPress={onAction}>
-          <MaterialIcons name="add" size={20} color={Colors.white} />
+        <TouchableOpacity 
+          style={styles.actionButton} 
+          onPress={onAction}
+          activeOpacity={0.8}
+        >
+          <MaterialIcons name="add-circle-outline" size={20} color={Colors.white} />
           <Text style={styles.actionButtonText}>{actionLabel}</Text>
         </TouchableOpacity>
       )}

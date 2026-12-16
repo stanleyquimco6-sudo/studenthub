@@ -16,5 +16,6 @@ export { EmptyState } from "./EmptyState";
 export { ConfirmationDialog } from "./ConfirmationDialog";
 export { ScreenHeader } from "./ScreenHeader";
 export { DrawerNavigator } from "./DrawerNavigator";
-export { DateTimePicker } from "./DateTimePicker";
-export { StatsIndicator } from "./StatsIndicator";
+
+// Debug and diagnostics
+export { DebugInfo } from "./DebugInfo";

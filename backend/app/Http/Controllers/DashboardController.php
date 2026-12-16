@@ -11,50 +11,56 @@ class DashboardController extends Controller
      */
     public function index(Request $request)
     {
-        $user = $request->user();
+        try {
+            $user = $request->user();
 
-        // Count tasks by status
-        $totalTasks = $user->tasks()->count();
-        $completedTasks = $user->tasks()->where('status', 'completed')->count();
-        $pendingTasks = $user->tasks()->where('status', 'pending')->count();
-        $inProgressTasks = $user->tasks()->where('status', 'in_progress')->count();
+            // Count tasks by status
+            $totalTasks = $user->tasks()->count();
+            $completedTasks = $user->tasks()->where('status', 'completed')->count();
+            $pendingTasks = $user->tasks()->where('status', 'pending')->count();
+            $inProgressTasks = $user->tasks()->where('status', 'in_progress')->count();
 
-        // Count notes
-        $totalNotes = $user->notes()->count();
+            // Count notes
+            $totalNotes = $user->notes()->count();
 
-        // Count study plans
-        $totalStudyPlans = $user->studyPlans()->count();
+            // Count study plans
+            $totalStudyPlans = $user->studyPlans()->count();
 
-        // Get upcoming study plans (from today onwards)
-        $upcomingStudyPlans = $user->studyPlans()
-            ->where('study_date', '>=', today())
-            ->orderBy('study_date')
-            ->get();
+            // Get upcoming study plans (from today onwards)
+            $upcomingStudyPlans = $user->studyPlans()
+                ->where('study_date', '>=', today())
+                ->orderBy('study_date')
+                ->limit(5)
+                ->get()
+                ->map(function ($plan) {
+                    return [
+                        'id' => $plan->id,
+                        'subject' => $plan->subject,
+                        'study_date' => $plan->study_date,
+                        'start_time' => $plan->start_time,
+                        'end_time' => $plan->end_time,
+                    ];
+                });
 
-        // Count grades
-        $totalGrades = $user->grades()->count();
+            // Count grades
+            $totalGrades = $user->grades()->count();
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Dashboard data retrieved successfully.',
-            'data' => [
-                'tasks' => [
-                    'total' => $totalTasks,
-                    'completed' => $completedTasks,
-                    'pending' => $pendingTasks,
-                    'in_progress' => $inProgressTasks,
+            return response()->json([
+                'data' => [
+                    'total_tasks' => $totalTasks,
+                    'completed_tasks' => $completedTasks,
+                    'pending_tasks' => $pendingTasks,
+                    'in_progress_tasks' => $inProgressTasks,
+                    'total_notes' => $totalNotes,
+                    'total_study_plans' => $totalStudyPlans,
+                    'total_grades' => $totalGrades,
+                    'upcoming_studies' => $upcomingStudyPlans,
                 ],
-                'notes' => [
-                    'total' => $totalNotes,
-                ],
-                'study_plans' => [
-                    'total' => $totalStudyPlans,
-                    'upcoming' => $upcomingStudyPlans,
-                ],
-                'grades' => [
-                    'total' => $totalGrades,
-                ],
-            ],
-        ], 200);
+            ], 200);
+        } catch (\Exception $e) {
+            return response()->json([
+                'message' => 'Failed to get dashboard data: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 }
