@@ -386,4 +386,3 @@ For support and questions:
 
 ---
 
-**Made with ❤️ for students managing their academic journey**
