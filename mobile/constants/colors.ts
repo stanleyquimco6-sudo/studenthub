@@ -47,6 +47,8 @@ export const Colors = {
     textSecondary: '#aaa',
     border: '#444',
     divider: '#444',
+    error: '#EF4444',
+    success: '#22C55E',
   },
 
   // Semantic colors for specific use cases

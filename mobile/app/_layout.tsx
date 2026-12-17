@@ -5,6 +5,8 @@ import { Stack } from "expo-router";
 import { initializeApiClient } from "../utils/api";
 import { View, ActivityIndicator, useColorScheme, StyleSheet } from "react-native";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { NetworkProvider } from "../context/NetworkContext";
+import { NetworkBanner } from "../components/NetworkBanner";
 
 // Keep the splash screen visible while we fetch resources
 SplashScreen.preventAutoHideAsync();
@@ -60,25 +62,30 @@ function RootLayoutContent() {
   });
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-    >
-      {isSignedIn ? (
-        <Stack.Screen name="(app)" />
-      ) : (
-        <Stack.Screen name="auth" />
-      )}
-    </Stack>
+    <>
+      <NetworkBanner />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+        }}
+      >
+        {isSignedIn ? (
+          <Stack.Screen name="(app)" />
+        ) : (
+          <Stack.Screen name="auth" />
+        )}
+      </Stack>
+    </>
   );
 }
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <RootLayoutContent />
-    </AuthProvider>
+    <NetworkProvider>
+      <AuthProvider>
+        <RootLayoutContent />
+      </AuthProvider>
+    </NetworkProvider>
   );
 }
 

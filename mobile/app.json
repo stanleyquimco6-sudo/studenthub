@@ -31,8 +31,8 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/studenthub-full-logo.png",
-          "imageWidth": 250,
+          "image": "./assets/images/studenthub-app-icon.png",
+          "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#071B63",
           "dark": {

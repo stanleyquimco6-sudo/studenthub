@@ -9,6 +9,7 @@ A comprehensive mobile and web application designed to help students manage thei
 - [Technology Stack](#technology-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
+- [Recent Updates](#recent-updates)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
 
@@ -23,9 +24,9 @@ StudentHub is a full-stack academic management platform built with modern techno
 - **Analyze** study statistics
 
 The application consists of:
-- **Backend API**: Laravel 13 REST API with Sanctum authentication
-- **Mobile App**: React Native with Expo for iOS and Android
-- **Database**: MySQL with comprehensive migrations
+- **Backend API**: Laravel 13 REST API with Sanctum authentication (live on Render)
+- **Mobile App**: React Native with Expo for iOS and Android (connects to live API)
+- **Database**: PostgreSQL with auto-migrations on deployment
 
 ## ✨ Features
 
@@ -54,7 +55,8 @@ The application consists of:
 - **Framework**: Laravel 13
 - **Language**: PHP 8.3
 - **Authentication**: Laravel Sanctum
-- **Database**: MySQL
+- **Database**: PostgreSQL
+- **Deployment**: Docker on Render
 - **API**: RESTful JSON API
 - **Testing**: PHPUnit
 
@@ -197,7 +199,31 @@ Install on Android device:
 - Tap the APK file to install
 - Launch StudentHub and test the full workflow
 
-## 📚 Documentation
+## 📝 Recent Updates
+
+### Production Deployment (Latest)
+- ✅ Backend deployed to Render with PostgreSQL database
+- ✅ Live API endpoint: https://studenthubv1.onrender.com/api
+- ✅ Mobile app configured to connect to live API
+- ✅ Docker containerization with auto-migrations on startup
+- ✅ Removed sensitive logging (tokens, headers, request data) from API client
+- ✅ Added StudentHub logo and app name to login screen
+- ✅ Generalized study session subject placeholder text
+- ✅ Security hardened: no classified data in logs
+
+### UI/UX Improvements
+- Student Hub logo displayed on login screen
+- App name branding added below logo
+- Optimized spacing for better visual hierarchy
+- Cleaner, more professional login interface
+- Improved user onboarding experience
+
+### Security Enhancements
+- Removed verbose console logging that exposed tokens
+- API client now logs only essential error information
+- Token management silent to prevent log exposure
+- Production environment uses `APP_DEBUG=false`
+- Secure token storage via Expo SecureStore
 
 - **[Backend README](backend/README.md)** - Backend setup, API endpoints, and architecture
 - **[Mobile README](mobile/README.md)** - Mobile app setup, features, and navigation

@@ -60,7 +60,7 @@ export default function LoginScreen() {
     try {
       setErrors({});
       await login(email, password);
-      router.replace('/' as any);
+      // Don't navigate - let AuthContext state change trigger navigation
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Login failed';
       Alert.alert('Login Error', errorMessage);

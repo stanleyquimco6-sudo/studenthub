@@ -96,25 +96,31 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const login = useCallback(async (email: string, password: string) => {
     try {
-      console.log('🔐 Logging in user:', email);
+      console.log('🔐 [LOGIN] Starting login for:', email);
       dispatch((prevState) => ({ ...prevState, isLoading: true }));
+      console.log('🔐 [LOGIN] Dispatch: isLoading = true');
 
+      console.log('🔐 [LOGIN] Calling authService.login...');
       const { token, user } = await authService.login({ email, password });
+      console.log('🔐 [LOGIN] Got token and user from authService');
 
       // Save token to secure storage
+      console.log('🔐 [LOGIN] Saving token to secure storage...');
       await saveToken(token);
-      console.log('💾 Token saved to secure storage');
+      console.log('💾 [LOGIN] Token saved to secure storage');
 
       // Update context state
+      console.log('🔐 [LOGIN] Dispatching final state: isSignedIn = true');
       dispatch({
         isLoading: false,
         isSignedIn: true,
         user,
       });
 
-      console.log('✅ Login successful, isSignedIn set to true');
+      console.log('✅ [LOGIN] Login successful, isSignedIn set to true');
     } catch (error) {
-      console.error('❌ Login error:', error);
+      console.error('❌ [LOGIN] Login error:', error);
+      console.error('❌ [LOGIN] Error message:', error instanceof Error ? error.message : String(error));
       dispatch({
         isLoading: false,
         isSignedIn: false,
