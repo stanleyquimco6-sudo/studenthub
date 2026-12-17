@@ -886,7 +886,7 @@ export default function StudyPlannerScreen() {
                 <Text style={styles.label}>Subject</Text>
                 <TextInput
                   style={styles.input}
-                  placeholder="e.g., Mathematics, Physics"
+                  placeholder="Enter subject name"
                   placeholderTextColor={isDark ? Colors.dark.textSecondary : Colors.textSecondary}
                   value={formData.subject}
                   onChangeText={(text) => {

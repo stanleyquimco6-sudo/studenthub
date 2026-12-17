@@ -15,8 +15,16 @@ class AuthController extends Controller
     public function register(Request $request)
     {
         try {
-            // Merge JSON input with request data to handle both formats
+            // Log the incoming request details
+            \Log::info('📝 REGISTER ENDPOINT CALLED');
+            \Log::info('   Content-Type: ' . $request->header('Content-Type'));
+            \Log::info('   Raw body: ' . $request->getContent());
+            \Log::info('   Request->all(): ' . json_encode($request->all(), JSON_PRETTY_PRINT));
+            \Log::info('   Request->json()->all(): ' . json_encode($request->json()->all(), JSON_PRETTY_PRINT));
+            
+            // Get the validated input
             $input = $request->json()->all() ?: $request->all();
+            \Log::info('   After merge (input): ' . json_encode($input, JSON_PRETTY_PRINT));
             
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
@@ -65,10 +73,12 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         try {
-            // Debug: Log raw input
-            $rawInput = $request->getContent();
-            \Log::info('Raw input: ' . $rawInput);
-            \Log::info('Request all: ' . json_encode($request->all()));
+            // Log the incoming request details
+            \Log::info('🔐 LOGIN ENDPOINT CALLED');
+            \Log::info('   Content-Type: ' . $request->header('Content-Type'));
+            \Log::info('   Raw body: ' . $request->getContent());
+            \Log::info('   Request->all(): ' . json_encode($request->all(), JSON_PRETTY_PRINT));
+            \Log::info('   Request->json()->all(): ' . json_encode($request->json()->all(), JSON_PRETTY_PRINT));
             
             $validated = $request->validate([
                 'email' => 'required|string|email',

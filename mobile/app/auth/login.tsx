@@ -9,6 +9,7 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
+  Image,
 } from 'react-native';
 import { router } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
@@ -80,20 +81,22 @@ export default function LoginScreen() {
     },
     headerSection: {
       marginBottom: Spacing.xxxl,
-    },
-    icon: {
-      width: 56,
-      height: 56,
-      backgroundColor: Colors.primary,
-      borderRadius: BorderRadius.lg,
-      justifyContent: 'center',
       alignItems: 'center',
-      marginBottom: Spacing.xl,
     },
-    iconText: {
-      fontSize: FontSize.h4,
+    logo: {
+      width: 100,
+      height: 100,
+      marginBottom: Spacing.sm,
+      marginLeft: 'auto',
+      marginRight: 'auto',
+    },
+    appName: {
+      fontSize: FontSize.h3,
       fontWeight: '700',
-      color: Colors.white,
+      color: Colors.primary,
+      marginBottom: Spacing.xxxl,
+      textAlign: 'center',
+      letterSpacing: 0.5,
     },
     title: {
       fontSize: FontSize.h2,
@@ -202,9 +205,12 @@ export default function LoginScreen() {
       >
         {/* Header */}
         <View style={styles.headerSection}>
-          <View style={styles.icon}>
-            <Text style={styles.iconText}>SH</Text>
-          </View>
+          <Image
+            source={require('../../assets/images/studenthub-app-icon.png')}
+            style={styles.logo}
+            resizeMode="contain"
+          />
+          <Text style={styles.appName}>StudentHub</Text>
           <Text style={styles.title}>Welcome Back</Text>
           <Text style={styles.description}>
             Sign in to your account to continue your learning journey
@@ -290,7 +296,7 @@ export default function LoginScreen() {
 
         {/* Footer */}
         <View style={styles.footerSection}>
-          <Text style={styles.footerText}>Don't have an account?</Text>
+          <Text style={styles.footerText}>Don&apos;t have an account?</Text>
           <TouchableOpacity
             style={styles.footerLink}
             onPress={() => router.push('/auth/register')}

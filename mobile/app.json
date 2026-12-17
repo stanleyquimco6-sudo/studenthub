@@ -1,10 +1,11 @@
+
 {
   "expo": {
-    "name": "Group4Prj",
+    "name": "StudentHub",
     "slug": "Group4Prj",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/studenthub-app-icon.png",
     "scheme": "group4prj",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -12,11 +13,11 @@
       "supportsTablet": true
     },
     "android": {
+      "usesCleartextTraffic": true,
+      "package": "com.studenthub.mobile",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#071B63",
+        "foregroundImage": "./assets/images/studenthub-app-icon.png"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
@@ -30,12 +31,12 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
-          "imageWidth": 200,
+          "image": "./assets/images/studenthub-full-logo.png",
+          "imageWidth": 250,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff",
+          "backgroundColor": "#071B63",
           "dark": {
-            "backgroundColor": "#000000"
+            "backgroundColor": "#071B63"
           }
         }
       ]
@@ -43,6 +44,13 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "1825e40c-03d7-46f1-88a3-aba4f61400dd"
+      }
+    },
+    "owner": "tanlidesuu"
   }
 }

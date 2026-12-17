@@ -117,21 +117,31 @@ StudentHUBV1-main/
 
 ## 🚀 Getting Started
 
-### Prerequisites
+### Live Deployment
+
+StudentHub backend is deployed and live:
+- **API URL**: https://studenthubv1.onrender.com/api
+- **Database**: PostgreSQL on Render
+- **Platform**: Render Free Tier
+- **Status**: Active and ready for testing
+
+### Prerequisites (Local Development)
 
 **Backend:**
 - PHP 8.3+
 - Composer
-- MySQL 8.0+
+- PostgreSQL 12+
 - Git
+- Docker (optional, for containerized deployment)
 
 **Mobile:**
 - Node.js 18+
 - npm or yarn
 - Expo CLI
+- EAS CLI (for building APK/IPA)
 - iOS/Android emulator or physical device
 
-### Backend Setup
+### Backend Setup (Local)
 
 See [backend/README.md](backend/README.md) for detailed backend setup instructions.
 
@@ -151,7 +161,7 @@ php artisan migrate
 php artisan serve --host=0.0.0.0
 ```
 
-### Mobile Setup
+### Mobile Setup (Local Development)
 
 See [mobile/README.md](mobile/README.md) for detailed mobile setup instructions.
 
@@ -166,6 +176,26 @@ npm start
 # 3. Run on emulator/device
 # Press 'a' for Android, 'i' for iOS
 ```
+
+### Mobile APK Build (Production)
+
+To build a production-ready APK:
+
+```bash
+cd mobile
+npx eas build --platform android --profile preview
+```
+
+This will:
+1. Build the app in the cloud via EAS
+2. Generate an APK file
+3. Provide a download link when complete
+
+Install on Android device:
+- Download the APK from the link
+- Enable "Unknown Sources" in device settings
+- Tap the APK file to install
+- Launch StudentHub and test the full workflow
 
 ## 📚 Documentation
 
@@ -229,12 +259,15 @@ Real-time overview of:
 
 ## 🔐 Security Features
 
-- **Authentication**: Sanctum API token-based auth
+- **Authentication**: Sanctum API token-based auth with secure storage
 - **Authorization**: Role-based access control
 - **Data Privacy**: User data isolation
 - **CORS**: Configured for secure API access
 - **Input Validation**: Server and client-side validation
-- **Secure Storage**: Token storage in encrypted device storage
+- **Secure Storage**: Token storage in encrypted device storage (Expo SecureStore)
+- **Logging**: Sensitive data (tokens, headers, request bodies) excluded from logs
+- **Environment**: Sensitive config stored in environment variables
+- **Deployment**: Containerized Docker deployment with secure database credentials
 
 ## 📊 Database Schema
 
@@ -254,18 +287,44 @@ Main tables:
 **Backend (.env)**
 ```
 APP_NAME=StudentHub
-APP_ENV=local
-APP_DEBUG=true
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://studenthubv1.onrender.com
+DB_CONNECTION=pgsql
+DB_HOST=<render-postgres-host>
+DB_PORT=5432
 DB_DATABASE=studenthub
-DB_USERNAME=root
-DB_PASSWORD=
+DB_USERNAME=<postgres-user>
+DB_PASSWORD=<secure-password>
 ```
 
 **Mobile**
-- API URL configured in `mobile/utils/api.ts`
-- Supports Android Emulator via `10.0.2.2:8000`
+- API URL: `https://studenthubv1.onrender.com/api` (live)
+- Token storage: Expo SecureStore (encrypted device storage)
+- No sensitive data logged to console
+
+### Docker Deployment
+
+Backend is containerized and auto-deployed to Render:
+
+```dockerfile
+FROM php:8.3-cli
+
+# Install dependencies...
+RUN docker-php-ext-install pdo pdo_pgsql
+
+WORKDIR /app
+COPY backend/ /app/
+
+# Run migrations and start server
+CMD ["sh", "-c", "php artisan migrate --force && php -S 0.0.0.0:${PORT} -t public"]
+```
+
+Automatic deployment:
+1. Push to main branch
+2. Docker image builds on Render
+3. PostgreSQL migrations run on startup
+4. API available at https://studenthubv1.onrender.com/api
 
 ## 🧪 Testing
 
@@ -280,7 +339,17 @@ php artisan test
 cd mobile
 npx expo lint
 npx tsc --noEmit
+npx expo-doctor
 ```
+
+### Full Workflow Testing
+
+1. **Register** a new account via mobile app
+2. **Login** with credentials
+3. **Create** tasks, notes, grades, and study sessions
+4. **Verify** data persists and syncs with backend
+5. **Check** profile and dashboard statistics
+6. **Test** logout and re-login
 
 ## 🤝 Contributing
 
